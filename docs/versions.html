@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Path scoring study: version links</title>
+    <style>
+      body {
+        font: 17px/1.5 system-ui;
+        color: #24313b;
+        max-width: 1200px;
+        margin: 35px auto;
+        padding: 20px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        padding: 12px;
+        border-bottom: 1px solid #ccc;
+        text-align: left;
+      }
+      a {
+        color: #145aa8;
+        margin-right: 12px;
+      }
+      code {
+        background: #eee;
+        padding: 2px 5px;
+      }
+      .notice {
+        padding: 15px;
+        background: #fff3cd;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Path scoring study: version links</h1>
+    <p>
+      Three instruction conditions × four formats. Two additional norming
+      formats omit the examples.
+    </p>
+    <p class="notice">
+      Preview links never submit data. The starter materials are placeholders:
+      live collection remains blocked until you finish the content and enable it
+      in <code>src/content/settings.js</code>. Participant and Prolific links
+      use your configured Magpie experiment.
+    </p>
+    <p>
+      Send participants the link for their assigned version, not this page. In
+      Prolific, use the Prolific link and append
+      <code
+        >&amp;PROLIFIC_PID={{%PROLIFIC_PID%}}&amp;STUDY_ID={{%STUDY_ID%}}&amp;SESSION_ID={{%SESSION_ID%}}</code
+      >.
+    </p>
+    <h2>Main formats</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Condition</th>
+            <th>Format</th>
+            <th>Examples</th>
+            <th>Links</th>
+          </tr>
+        </thead>
+        <tbody id="main"></tbody>
+      </table>
+    </div>
+    <h2>Additional norming formats</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Condition</th>
+            <th>Format</th>
+            <th>Examples</th>
+            <th>Links</th>
+          </tr>
+        </thead>
+        <tbody id="extra"></tbody>
+      </table>
+    </div>
+    <script>
+      const conditions = {
+        1: '1 — uncertainty',
+        2: '2 — omission',
+        3: '3 — explicit addition'
+      };
+      const formats = {
+        initial: 'Initial representations',
+        'after-safe': 'After eight safe trials',
+        'full-feedback': 'Full experiment: feedback',
+        'full-communication': 'Full experiment: communication'
+      };
+      function row(condition, study, without) {
+        const tr = document.createElement('tr');
+        const norming = ['initial', 'after-safe'].includes(study);
+        [
+          conditions[condition],
+          formats[study],
+          norming ? (without ? 'No' : 'Yes') : 'Not used'
+        ].forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          tr.append(td);
+        });
+        const td = document.createElement('td');
+        [
+          ['Preview', 'preview=1'],
+          ['Participant', 'mode=directLink'],
+          ['Prolific', 'mode=prolific']
+        ].forEach(([label, mode]) => {
+          const a = document.createElement('a');
+          a.textContent = label;
+          a.href =
+            './?condition=' +
+            condition +
+            '&study=' +
+            study +
+            (without ? '&examples=0' : '') +
+            '&' +
+            mode;
+          td.append(a);
+        });
+        tr.append(td);
+        document.getElementById(without ? 'extra' : 'main').append(tr);
+      }
+      Object.keys(conditions).forEach((c) =>
+        Object.keys(formats).forEach((s) => row(c, s, false))
+      );
+      Object.keys(conditions).forEach((c) =>
+        ['initial', 'after-safe'].forEach((s) => row(c, s, true))
+      );
+    </script>
+  </body>
+</html>
