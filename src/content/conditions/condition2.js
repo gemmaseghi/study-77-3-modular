@@ -27,6 +27,10 @@ export default {
          </ul>`,
 
         `<p>
+          When you encounter more than one colored cell on the marked path, you should calculate the total score by <strong>adding up their point values</strong>.
+        </p>`
+
+        `<p>
           Enter your prediction as a number. It can be <strong>positive, negative, or zero</strong>. Below you can see four examples of paths and their scores.
         </p>`
       ],
