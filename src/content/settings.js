@@ -17,7 +17,7 @@ export const predictionPrompt = 'How many points does the marked path earn?';
 export const explanationPrompt =
   'Please explain to the other player which rules you followed in order to give your answer.';
 export const summaryPrompt =
-  'Please summarize all the rules of the game in bullet points for the other player.';
+  'Please summarize ALL THE RULES of the game in bullet points for the other player.';
 export const communication = {
   ready: false,
   introduction:

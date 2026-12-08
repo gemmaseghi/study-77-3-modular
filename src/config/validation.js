@@ -1,7 +1,12 @@
 export const materialIssues = (session, content, plan) => {
   const issues = [];
-  if (content.condition.pages.length !== 2)
-    issues.push('Provide exactly two instruction pages.');
+  if (content.condition.pages.length < 1)
+    issues.push('Provide at least one instruction page.');
+
+  const instructionIds = content.condition.pages.map(page => page.id);
+
+  if (new Set(instructionIds).size !== instructionIds.length)
+    issues.push('Instruction page IDs must be unique.');
   if (content.trials.length !== 22) issues.push('Provide exactly 22 trials.');
   if (content.examples.length !== 3)
     issues.push('Provide exactly three examples.');

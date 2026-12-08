@@ -9,14 +9,14 @@ export default {
       paragraphs: [
         `<p>
           In each round of the game, you will see a grid with a path of <strong>black dots</strong> already marked.
-          The path starts at the <strong>red cell</strong> and ends at the <strong>green cell</strong>. 
+          The path starts at the <strong>green cell</strong> and ends at the <strong>yellow cell</strong>. 
           In each grid, there will also be <strong>orange, blue, and purple cells</strong>.
           Your task is to <strong>predict how many points the marked path earns</strong>.
         </p>`,
 
         `<p>
           Only cells <strong>on the marked path</strong> count towards its score. 
-          The red start cell, the green finish cell, and white cells <strong>do not affect the score</strong>.
+          The green start cell, the yellow finish cell, and white cells <strong>do not affect the score</strong>.
         </p>`,
 
         `<p>The other coloured cells have the following point values:</p>
@@ -25,10 +25,6 @@ export default {
            <li><strong>Blue: +3 points</strong></li>
            <li><strong>Purple: −2 points</strong></li>
          </ul>`,
-
-        `<p>
-          When you encounter more than one colored cell on the marked path, you should calculate the total score by <strong>adding up their point values</strong>.
-        </p>`,
 
         `<p>
           Enter your prediction as a number. It can be <strong>positive, negative, or zero</strong>. Below you can see four examples of paths and their scores.
