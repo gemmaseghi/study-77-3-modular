@@ -73,7 +73,7 @@ export default [
 
     paths: [
       {
-        id: 'grid_2_incorrect_end.png',
+        id: 'grid_2_incorrect_end',
         cells: [
           [3, 2],
           [2, 2],
