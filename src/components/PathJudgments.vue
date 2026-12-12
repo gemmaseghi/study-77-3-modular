@@ -1,0 +1,196 @@
+<template>
+  <Screen>
+    <h2>
+      Judging example paths: {{ step.round }} of 3
+    </h2>
+
+    <p v-html="prompt"></p>
+
+    <div class="path-options">
+      <section
+        v-for="(item, index) in step.paths"
+        :key="item.id"
+      >
+        <h3>Path {{ index + 1 }}</h3>
+
+        <MazeGrid
+          :image="step.grid.image"
+          :maze="step.grid.maze"
+          :path="item.cells"
+          :alt="'Example path ' + (index + 1)"
+          @ready="$set(loaded, item.id, $event)"
+        />
+
+        <label :for="item.id">
+          What would happen if you submitted this path in the game?
+        </label>
+
+        <AnswerSelect
+          :id="item.id"
+          v-model="answers[item.id]"
+          :options="options"
+        />
+      </section>
+    </div>
+
+    <button
+      :disabled="!canContinue || !clockReady || finished"
+      @click="next"
+    >
+      Next
+    </button>
+
+    <p v-if="saveError" class="error" role="alert">
+      {{ saveError }}
+    </p>
+  </Screen>
+</template>
+
+<script>
+import stepMixin from '../stepMixin.js';
+import MazeGrid from './MazeGrid.vue';
+import AnswerSelect from './AnswerSelect.vue';
+
+import {
+  judgmentOptions
+} from '../content/questionnaire.js';
+
+import {
+  comparisonPrompt
+} from '../content/settings.js';
+
+export default {
+  name: 'PathJudgments',
+
+  components: {
+    MazeGrid,
+    AnswerSelect
+  },
+
+  mixins: [stepMixin],
+
+  data() {
+    return {
+      options: judgmentOptions,
+      prompt: comparisonPrompt,
+
+      loaded: Object.fromEntries(
+        this.step.paths.map((path) => [path.id, false])
+      ),
+
+      answers: Object.fromEntries(
+        this.step.paths.map((path) => [path.id, ''])
+      )
+    };
+  },
+
+  computed: {
+    imagesReady() {
+      return this.step.paths.every(
+        (path) => this.loaded[path.id]
+      );
+    },
+
+    timingPhase() {
+      return this.imagesReady
+        ? 'path_judgments'
+        : 'image_loading';
+    },
+
+    canContinue() {
+      return (
+        this.imagesReady &&
+        this.step.paths.every((path) =>
+          this.options.some(
+            (option) =>
+              option.value === this.answers[path.id]
+          )
+        )
+      );
+    }
+  },
+
+  methods: {
+    next() {
+      if (!this.canContinue) return;
+
+      const positions = [
+        'top_left',
+        'top_right',
+        'bottom_left',
+        'bottom_right'
+      ];
+
+      const results = this.step.paths.map(
+        (path, index) => ({
+          id: path.id,
+          position: positions[index],
+          cells: path.cells,
+
+          colours: path.cells.map(
+            ([row, column]) =>
+              this.step.grid.maze[row][column]
+          ),
+
+          answer: this.answers[path.id],
+
+          answer_label: this.options.find(
+            (option) =>
+              option.value === this.answers[path.id]
+          ).label
+        })
+      );
+
+      const columns = {};
+
+      results.forEach((result) => {
+        columns[result.id + '_answer'] =
+          result.answer;
+
+        columns[result.id + '_position'] =
+          result.position;
+      });
+
+      this.finish({
+        trial_type: 'path_judgments',
+        grid_id: this.step.grid.id,
+
+        stimulus_image:
+          this.step.grid.image,
+
+        maze_json:
+          JSON.stringify(this.step.grid.maze),
+
+        path_display_order_json: JSON.stringify(
+          this.step.paths.map((path) => path.id)
+        ),
+
+        path_judgments_json:
+          JSON.stringify(results),
+
+        judgment_prompt:
+          this.prompt,
+
+        ...columns
+      });
+    }
+  }
+};
+</script>
+
+<style scoped>
+.path-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.path-options section {
+  min-width: 0;
+  padding-bottom: 20px;
+}
+
+.path-options select {
+  width: 100%;
+}
+</style>

@@ -1,67 +1,82 @@
-// These are answer choices, not scoring rules or correct-answer keys.
-export const colours = ['red', 'green', 'orange', 'blue', 'purple', 'white'];
-export const scoringColours = ['orange', 'blue', 'purple'];
-export const colourOptions = [
-  ...colours.map((value) => ({ value, label: value })),
-  { value: 'dont_know', label: 'I don’t know' }
-];
-export const inclusionOptions = [
+const choices = (pairs) =>
+  pairs.map(([value, label]) => ({ value, label }));
+
+export const judgmentOptions = choices([
+  ['correct', 'It would be correct'],
+  ['incorrect', 'It would be incorrect'],
+  ['dont_know', 'I don’t know']
+]);
+
+export const colourOptions = choices([
+  ['green', 'green'],
+  ['yellow', 'yellow'],
+  ['orange', 'orange'],
+  ['blue', 'blue'],
+  ['white', 'white'],
+  ['dont_know', 'I don’t know']
+]);
+
+export const endpointPrompt =
+  'A correct path needs to connect the [first colour] cell to the [second colour] cell, including both cells.';
+
+export const basicItems = [
   {
-    value: 'consider',
-    label: 'Should be considered when calculating the score'
+    id: 'from_colour',
+    prompt: 'First colour',
+    options: colourOptions
   },
+
   {
-    value: 'ignore',
-    label: 'Should not be considered when calculating the score'
+    id: 'to_colour',
+    prompt: 'Second colour',
+    options: colourOptions
   },
-  { value: 'dont_know', label: 'I don’t know' }
-];
-export const valueOptions = [
-  ...Array.from({ length: 11 }, (_, i) => i - 5).map((n) => ({
-    value: String(n),
-    label: n > 0 ? '+' + n : String(n)
-  })),
-  { value: 'dont_know', label: 'I don’t know' }
-];
-export const combinationPrompt =
-  'How do you calculate the score when a path contains more than one colour?';
-export const combinationOptions = [
-  { value: 'add', label: 'Add the point values' },
-  { value: 'multiply', label: 'Multiply the point values' },
-  { value: 'dont_know', label: 'I don’t know' }
-];
-export const unexpectedPrompt =
-  'Did you notice anything unexpected during the task?';
-export const whyPrompt = 'Please explain why.';
-export const messageCorrectPrompt =
-  'Do you think the instructions written by the other player were correct?';
-export const metaPrompts = {
-  representation:
-    'Before the previous question asked you how to combine the values of different colours on the same path, you:',
-  feedback:
-    'Think back to before you first had to calculate the score of a path with more than one colour in it. At that time, you:',
-  communication:
-    'Think back to before you read the summary of the instructions written by the other player. At that time, you:'
-};
-export const metaOptions = [
+
   {
-    value: 'considered_uncertain',
-    label:
-      'Had considered that there could be different possible rules for combining the values, but didn’t know which rule applied.'
-  },
-  {
-    value: 'considered_addition',
-    label:
-      'Had considered that there could be different possible rules for combining the values, but thought that the correct rule was to sum them.'
-  },
-  {
-    value: 'not_considered',
-    label:
-      'Hadn’t really thought about the rule for combining the values of different colours, or whether there could be different possible rules for doing so.'
-  },
-  { value: 'cannot_remember', label: 'Cannot remember.' }
+    id: 'allowed_cells',
+    prompt: 'Which cells can you step on in a correct path?',
+
+    options: choices([
+      ['coloured_only', 'Only coloured cells'],
+      ['white_and_coloured', 'Both white and coloured cells'],
+      ['white_only', 'Only white cells'],
+      ['dont_know', 'I don’t know']
+    ])
+  }
 ];
-export const yesNoOptions = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'no', label: 'No' }
-];
+
+export const movementPrompt =
+  'According to your current understanding of the rules, which movements are allowed in a correct path?';
+
+export const movementOptions = choices([
+  ['diagonal', 'Only diagonal movements.'],
+  ['orthogonal', 'Only horizontal and vertical movements.'],
+  ['all', 'Horizontal, vertical, and diagonal movements.'],
+  ['dont_know', 'I don’t know.']
+]);
+
+export const retrospectivePrompt =
+  'Before the previous question asked you which movements were allowed, which statement best describes your thinking?';
+
+export const retrospectiveOptions = choices([
+  [
+    'considered_orthogonal',
+    'I had thought about movements and believed that only horizontal and vertical ones were allowed.'
+  ],
+  [
+    'considered_diagonal',
+    'I had thought about movements and believed that only diagonal ones were allowed.'
+  ],
+  [
+    'considered_all',
+    'I had thought about movements and believed that all movements were allowed.'
+  ],
+  [
+    'considered_unsure',
+    'I had thought about movements but was unsure which ones were allowed.'
+  ],
+  [
+    'not_considered',
+    'I had not thought about whether some movements were not allowed.'
+  ]
+]);

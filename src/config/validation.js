@@ -1,71 +1,146 @@
 export const materialIssues = (session, content, plan) => {
   const issues = [];
-  if (content.condition.pages.length < 1)
-    issues.push('Provide at least one instruction page.');
 
-  const instructionIds = content.condition.pages.map(page => page.id);
+  if (content.condition.id !== session.condition) {
+    issues.push('Instruction condition ID mismatch.');
+  }
 
-  if (new Set(instructionIds).size !== instructionIds.length)
-    issues.push('Instruction page IDs must be unique.');
-  if (content.trials.length !== 22) issues.push('Provide exactly 22 trials.');
-  if (content.examples.length !== 3)
-    issues.push('Provide exactly three examples.');
-  if (
-    content.trials.filter((t) => t.safe).length !== 8 ||
-    content.trials.some((t, i) => t.safe !== i < 8)
-  )
-    issues.push('The first eight trials must be the safe block.');
-  if (
-    !content.trials[8] ||
-    !content.trials[8].critical ||
-    content.trials.slice(0, 8).some((t) => t.critical)
-  )
-    issues.push(
-      'Mark trial 9 as the first critical trial, after the safe block.'
-    );
-  const ids = [...content.trials, ...content.examples].map((t) => t.id);
-  if (new Set(ids).size !== ids.length)
-    issues.push('Trial and example IDs must be unique.');
-  plan.forEach((step) => {
-    if (step.kind === 'instruction') {
-      if (!step.page.ready || !step.page.paragraphs.some((p) => p.trim()))
-        issues.push(step.id + ': edit the page and set ready: true.');
+  if (content.condition.pages.length !== 3) {
+    issues.push('Provide a welcome page and two instruction pages.');
+  }
+
+  if (content.examples.length !== 3) {
+    issues.push('Provide three examples.');
+  }
+
+  if (content.forcedChoice.length !== 3) {
+    issues.push('Provide three comparison grids.');
+  }
+
+  if (new Set(plan.map((s) => s.id)).size !== plan.length) {
+    issues.push('Step IDs must be unique.');
+  }
+
+  content.condition.pages.forEach((p) => {
+    if (!p.ready || !p.paragraphs.some((t) => t.trim())) {
+      issues.push(p.id + ': complete the instructions.');
     }
-    if (step.kind === 'prediction') {
-      if (!step.trial.ready || !step.trial.image)
-        issues.push(
-          step.trial.id + ': provide a marked-path image and set ready: true.'
-        );
-      if (step.feedback && !Number.isFinite(step.trial.correctScore))
-        issues.push(step.trial.id + ': enter a finite correctScore.');
-    }
-    if (
-      step.kind === 'message' &&
-      (!content.communication.ready ||
-        !content.communication.paragraphs.some((p) => p.trim()))
-    )
-      issues.push(
-        'Edit the other player’s message and set communication.ready: true.'
-      );
   });
-  return [...new Set(issues)];
+
+  const pathIds = [];
+
+  [...content.examples, ...content.forcedChoice].forEach((grid) => {
+    if (!grid.ready || !grid.image) {
+      issues.push(
+        grid.id + ': match the PNG and matrix, then set ready: true.'
+      );
+    }
+
+    const m = grid.maze;
+
+    const rectangular =
+      Array.isArray(m) &&
+      m.length > 0 &&
+      Array.isArray(m[0]) &&
+      m[0].length > 0 &&
+      m.every((row) => Array.isArray(row) && row.length === m[0].length);
+
+    if (!rectangular) {
+      issues.push(grid.id + ': invalid colour matrix.');
+      return;
+    }
+
+    const colours = m.flat();
+
+    if (
+      colours.some(
+        (c) => !['white', 'orange', 'blue', 'green', 'yellow'].includes(c)
+      ) ||
+      colours.filter((c) => c === 'green').length !== 1 ||
+      colours.filter((c) => c === 'yellow').length !== 1
+    ) {
+      issues.push(
+        grid.id +
+          ': use known colours and exactly one green and one yellow cell.'
+      );
+    }
+
+    if (content.forcedChoice.includes(grid)) {
+      if (!Array.isArray(grid.paths) || grid.paths.length !== 4) {
+        issues.push(grid.id + ': provide four paths.');
+        return;
+      }
+
+      grid.paths.forEach((p) => {
+        pathIds.push(p.id);
+
+        const valid =
+          Array.isArray(p.cells) &&
+          p.cells.length >= 2 &&
+          p.cells.every((cell, i) => {
+            if (!Array.isArray(cell) || cell.length !== 2) return false;
+
+            const [r, c] = cell;
+
+            return (
+              Number.isInteger(r) &&
+              Number.isInteger(c) &&
+              r >= 0 &&
+              c >= 0 &&
+              r < m.length &&
+              c < m[0].length
+            );
+          });
+
+        if (!valid) {
+          issues.push(p.id + ': provide at least two cells with valid coordinates inside the grid.');
+        }
+      });
+    }
+  });
+
+  if (
+    pathIds.some((id) => !id) ||
+    new Set(pathIds).size !== pathIds.length
+  ) {
+    issues.push('Path IDs must be nonempty and unique.');
+  }
+
+  return issues;
 };
+
 export const validateSubmission = (rows, plan) => {
   if (!Array.isArray(rows) || !rows.length) return false;
-  const expected = {
-    score_prediction: 'prediction',
-    score_feedback: 'feedback',
-    confidence_response: 'confidence',
-    rules_summary: 'summary',
-    player_reply: 'reply',
-    questionnaire: 'questionnaire',
-    instruction_page: 'instruction',
-    message_opened: 'message-intro',
-    message_read: 'message'
+
+  const types = {
+    instruction: 'instruction_page',
+    confidence: 'confidence_response',
+    path: 'path_example',
+    summary: 'rules_summary',
+    judgments: 'path_judgments',
+    questionnaire: 'questionnaire'
   };
-  return Object.entries(expected).every(
-    ([type, kind]) =>
-      rows.filter((r) => r.trial_type === type).length ===
-      plan.filter((s) => s.kind === kind).length
+
+  const complete = Object.entries(types).every(([kind, type]) => {
+    const expected = plan.filter((s) => s.kind === kind);
+    const actual = rows.filter((r) => r.trial_type === type);
+
+    return (
+      actual.length === expected.length &&
+      expected.every(
+        (s) => actual.filter((r) => r.step_id === s.id).length === 1
+      )
+    );
+  });
+
+  if (!complete) return false;
+
+  const pages = rows.filter((r) => r.trial_type === 'questionnaire_page');
+
+  return (
+    pages.length === 2 &&
+    [1, 2].every(
+      (n) => pages.filter((r) => r.questionnaire_page === n).length === 1
+    )
   );
 };

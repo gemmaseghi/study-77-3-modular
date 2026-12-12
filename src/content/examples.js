@@ -1,27 +1,46 @@
-// No feedback is shown for examples. Set ready:true after replacing each picture.
+// Each matrix lists rows from top to bottom,
+// and cells within each row from left to right.
+//
+// Match the matrix to your final blank PNG.
+// Set ready: true when the image and matrix are complete.
+
 export default [
   {
     id: 'example_1',
-    image: 'images/examples/example_1.png',
-    imageAlt: 'Marked path for example 1',
     ready: true,
-    path: [],
-    colourCounts: {}
+    image: 'images/examples/example_1.png',
+
+    maze: [
+      ['white', 'orange', 'blue', 'white'],
+      ['yellow', 'white', 'orange', 'orange'],
+      ['orange', 'orange', 'white', 'white'],
+      ['orange', 'orange', 'green', 'blue']
+    ]
   },
+
   {
     id: 'example_2',
-    image: 'images/examples/example_2.png',
-    imageAlt: 'Marked path for example 2',
     ready: true,
-    path: [],
-    colourCounts: {}
+    image: 'images/examples/example_2.png',
+
+    maze: [
+      ['orange', 'yellow', 'white', 'blue'],
+      ['blue', 'white', 'orange', 'orange'],
+      ['orange', 'orange', 'orange', 'white'],
+      ['green', 'white', 'blue', 'white']
+    ]
   },
+
   {
     id: 'example_3',
-    image: 'images/examples/example_3.png',
-    imageAlt: 'Marked path for example 3',
     ready: true,
-    path: [],
-    colourCounts: {}
+    image: 'images/examples/example_3.png',
+
+    maze: [
+      ['white', 'orange', 'white', 'white'],
+      ['yellow', 'orange', 'orange', 'white'],
+      ['orange', 'white', 'blue', 'orange'],
+      ['blue', 'orange', 'green', 'white']
+    ]
   }
 ];

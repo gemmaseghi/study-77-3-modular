@@ -1,0 +1,173 @@
+<template>
+  <Screen>
+    <h2>Example {{ step.round }} of {{ step.total }}</h2>
+
+    <p>
+      Select a path connecting the green cell to the yellow cell.
+    </p>
+
+    <MazeGrid
+      :image="step.trial.image"
+      :maze="step.trial.maze"
+      :path="path"
+      :interactive="!finished"
+      @select-cell="selectCell"
+      @ready="imageReady = $event"
+    />
+
+    <div>
+
+      <button :disabled="!path.length || finished" @click="reset">
+        Reset path
+      </button>
+    </div>
+
+    <p role="status">{{ notice }}</p>
+
+    <label :for="step.id + '-explanation'">
+      {{ explanationPrompt }}
+    </label>
+
+    <p class="typing-note">{{ typingPrompt }}</p>
+
+    <textarea
+      :id="step.id + '-explanation'"
+      v-model="explanation"
+      rows="4"
+      :disabled="finished"
+      @paste.prevent
+      @drop.prevent
+      @beforeinput="preventInsertion"
+    ></textarea>
+
+    <button
+      :disabled="!canContinue || !clockReady || finished"
+      @click="next"
+    >
+      Next
+    </button>
+
+    <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
+  </Screen>
+</template>
+
+<script>
+import stepMixin from '../stepMixin';
+import MazeGrid from './MazeGrid.vue';
+import {
+  explanationPrompt,
+  typingPrompt
+} from '../content/settings';
+
+export default {
+  name: 'PathExample',
+  components: { MazeGrid },
+  mixins: [stepMixin],
+
+  data() {
+    return {
+      path: [],
+      explanation: '',
+      imageReady: false,
+      notice: '',
+      actions: [],
+      explanationPrompt,
+      typingPrompt
+    };
+  },
+
+  computed: {
+    timingPhase() {
+      return this.imageReady
+        ? 'path_and_explanation'
+        : 'image_loading';
+    },
+
+    canContinue() {
+      return (
+        this.imageReady &&
+        this.path.length >= 2 &&
+        !!this.explanation.trim()
+      );
+    }
+  },
+
+  methods: {
+    preventInsertion(e) {
+      if (['insertFromPaste', 'insertFromDrop'].includes(e.inputType)) {
+        e.preventDefault();
+      }
+    },
+
+    action(type, extra = {}) {
+      this.actions.push({
+        type,
+        elapsed_ms: this.elapsed(),
+        ...extra
+      });
+    },
+
+    selectCell(cell) {
+      if (!this.imageReady || !this.clockReady || this.finished) return;
+
+      const last = this.path[this.path.length - 1];
+
+      const distance = last
+        ? Math.max(
+            Math.abs(last[0] - cell[0]),
+            Math.abs(last[1] - cell[1])
+          )
+        : 1;
+
+      // Accept all neighbouring cells, including diagonal neighbours.
+      if (distance !== 1) {
+        this.action('click', {
+          cell,
+          accepted: false
+        });
+
+        this.notice = 'Select a neighbouring cell, or reset your path.';
+        return;
+      }
+
+      this.path.push(cell.slice());
+
+      this.action('click', {
+        cell: cell.slice(),
+        accepted: true
+      });
+
+      this.notice = '';
+    },
+
+    reset() {
+      if (this.path.length && !this.finished) {
+        this.action('reset');
+        this.path = [];
+        this.notice = '';
+      }
+    },
+
+    next() {
+      if (!this.canContinue) return;
+
+      const colours = this.path.map(
+        ([r, c]) => this.step.trial.maze[r][c]
+      );
+
+      this.finish({
+        trial_type: 'path_example',
+        stimulus_image: this.step.trial.image,
+        coordinate_system: 'zero_based_row_column',
+        maze_json: JSON.stringify(this.step.trial.maze),
+        path_json: JSON.stringify(this.path),
+        path_colours_json: JSON.stringify(colours),
+        path_cell_count: this.path.length,
+        path_actions_json: JSON.stringify(this.actions),
+        explanation: this.explanation.trim(),
+        explanation_prompt: this.explanationPrompt
+      });
+    }
+  }
+};
+</script>

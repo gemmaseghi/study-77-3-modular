@@ -45,87 +45,67 @@ export const questionnairePages = (session) => {
     pages.push('meta');
   return pages;
 };
+
+import { shuffle } from '../utils/randomize';
+import {
+  movementOptions,
+  retrospectiveOptions
+} from '../content/questionnaire';
+
 export const makePlan = (session, content) => {
-  const steps = [];
-  const add = (kind, id, extra = {}) => steps.push({ kind, id, ...extra });
-  const trialBlock = (trials, feedback) =>
-    trials.forEach((trial) => {
-      const round = content.trials.findIndex((t) => t.id === trial.id) + 1;
-      add('prediction', trial.id + '_prediction', {
-        trial,
-        round,
-        total:
-          session.study === 'after-safe'
-            ? content.trials.filter((t) => t.safe).length
-            : content.trials.length,
-        feedback,
-        example: false
-      });
-      if (feedback) add('feedback', trial.id + '_feedback', { trial, round });
-      add('confidence', trial.id + '_confidence', {
-        trial,
-        round,
-        occasion: 'after_trial'
-      });
-    });
-  (studyFlows[session.study] || []).forEach((block) => {
-    switch (block) {
-      case 'instructions':
-        content.condition.pages.forEach((page) =>
-          add('instruction', page.id, { page })
-        );
-        break;
-      case 'initial-slider':
-        add('confidence', 'confidence_after_instructions', {
-          occasion: 'after_instructions'
-        });
-        break;
-      case 'safe-trials':
-        trialBlock(
-          content.trials.filter((t) => t.safe),
-          true
-        );
-        break;
-      case 'all-feedback-trials':
-        trialBlock(content.trials, true);
-        break;
-      case 'remaining-no-feedback-trials':
-        trialBlock(
-          content.trials.filter((t) => !t.safe),
-          false
-        );
-        break;
-      case 'communication':
-        add('message-intro', 'message_intro');
-        add('message', 'other_player_message');
-        add('reply', 'other_player_reply');
-        break;
-      case 'examples':
-        if (session.examplesEnabled) {
-          add('briefing', 'examples_briefing');
-          content.examples.forEach((trial, i) =>
-            add('prediction', trial.id + '_prediction', {
-              trial,
-              round: i + 1,
-              total: content.examples.length,
-              example: true,
-              feedback: false
-            })
-          );
-          add('confidence', 'confidence_after_examples', {
-            occasion: 'after_examples'
-          });
-        }
-        break;
-      case 'summary':
-        add('summary', 'rules_summary');
-        break;
-      case 'questionnaire':
-        add('questionnaire', 'questionnaire');
-        break;
-      default:
-        throw new Error('Unknown workflow block: ' + block);
-    }
+  const steps = content.condition.pages.map((page) => ({
+    kind: 'instruction',
+    id: page.id,
+    page
+  }));
+
+  steps.push({
+    kind: 'confidence',
+    id: 'confidence_initial',
+    occasion: 'after_instructions'
   });
-  return steps.map((step, index) => ({ ...step, index: index + 1 }));
+
+  content.examples.forEach((trial, i) => {
+    steps.push({
+      kind: 'path',
+      id: trial.id,
+      trial,
+      round: i + 1,
+      total: content.examples.length
+    });
+  });
+
+  steps.push({
+    kind: 'summary',
+    id: 'rules_summary'
+  });
+
+  content.forcedChoice.forEach((grid, i) => {
+    steps.push({
+      kind: 'judgments',
+      id: grid.id,
+      grid,
+      paths: shuffle(grid.paths),
+      round: i + 1
+    });
+  });
+
+  steps.push(
+    {
+      kind: 'confidence',
+      id: 'confidence_final',
+      occasion: 'before_questionnaire'
+    },
+    {
+      kind: 'questionnaire',
+      id: 'questionnaire',
+      movementOptions: shuffle(movementOptions),
+      retrospectiveOptions: shuffle(retrospectiveOptions)
+    }
+  );
+
+  return steps.map((step, index) => ({
+    ...step,
+    index: index + 1
+  }));
 };
