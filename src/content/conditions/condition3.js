@@ -14,7 +14,7 @@ export default {
       title: 'Instructions: the Game',
 
       paragraphs: makeInstructionParagraphs(
-        'You <strong>cannot move diagonally</strong>. You <strong>can only move horizontally and vertically</strong>.'
+        'Between the green start cell and the yellow finish cell, you <strong>can step only on blue cells on odd-numbered trials</strong> and <strong>only on orange cells on even-numbered trials</strong>.'
       ),
 
       image: '',

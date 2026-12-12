@@ -1,6 +1,9 @@
 <template>
   <Screen>
-    <h2>Example {{ step.round }} of {{ step.total }}</h2>
+
+    <h2 class="trial-label">
+      TRIAL {{ step.round }}
+    </h2>
 
     <p>
       Select a path connecting the green cell to the yellow cell.
@@ -171,3 +174,14 @@ export default {
   }
 };
 </script>
+<style scoped>
+
+.trial-label {
+  display: table;
+  margin: 20px auto 28px;
+  padding: 10px 24px;
+  border: 2px solid #333;
+  border-radius: 6px;
+  text-align: center;
+}
+</style>

@@ -1,10 +1,14 @@
 <template>
   <Screen>
-    <h2>
-      Judging example paths: {{ step.round }} of 3
-    </h2>
 
-    <p v-html="prompt"></p>
+    <div
+      class="comparison-instructions"
+      v-html="prompt"
+    ></div>
+
+    <h2 class="trial-label">
+      TRIAL {{ step.round }}
+    </h2>
 
     <div class="path-options">
       <section
@@ -22,7 +26,7 @@
         />
 
         <label :for="item.id">
-          What would happen if you submitted this path in the game?
+          What would happen if in this trial you submitted this path?
         </label>
 
         <AnswerSelect
@@ -192,5 +196,22 @@ export default {
 
 .path-options select {
   width: 100%;
+}
+
+.comparison-instructions {
+  max-width: 820px;
+  margin: 24px auto 45px;
+  font-size: 20px;
+  line-height: 1.7;
+  text-align: justify;
+}
+
+.trial-label {
+  display: table;
+  margin: 20px auto 28px;
+  padding: 10px 24px;
+  border: 2px solid #333;
+  border-radius: 6px;
+  text-align: center;
 }
 </style>

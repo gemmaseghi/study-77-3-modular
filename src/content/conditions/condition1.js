@@ -15,7 +15,7 @@ export default {
       title: 'Instructions: the Game',
 
       paragraphs: makeInstructionParagraphs(
-        '<strong>We have omitted a rule about which movement directions</strong> (vertical, horizontal, and diagonal) <strong>are allowed.</strong>'
+        'Between the green start cell and the yellow finish cell, you <strong>can step on cells of only one colour per trial</strong>: orange or blue. <strong>One colour is allowed on odd-numbered trials</strong>, and <strong>the other colour is allowed on even-numbered trials.</strong> <strong>We will not tell you which colour is allowed on which trials.</strong>'
       ),
 
       image: '',

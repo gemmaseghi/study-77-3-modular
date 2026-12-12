@@ -8,39 +8,39 @@ export default [
   {
     id: 'example_1',
     ready: true,
-    image: 'images/examples/example_1.png',
+    image: 'images/examples/example_1_p.png',
 
     maze: [
-      ['white', 'orange', 'blue', 'white'],
-      ['yellow', 'white', 'orange', 'orange'],
-      ['orange', 'orange', 'white', 'white'],
-      ['orange', 'orange', 'green', 'blue']
+      ['orange', 'white', 'orange', 'white'],
+      ['yellow', 'blue', 'blue', 'orange'],
+      ['orange', 'white', 'blue', 'white'],
+      ['blue', 'orange', 'green', 'white']
     ]
   },
 
   {
     id: 'example_2',
     ready: true,
-    image: 'images/examples/example_2.png',
+    image: 'images/examples/example_2_p.png',
 
     maze: [
       ['orange', 'yellow', 'white', 'blue'],
-      ['blue', 'white', 'orange', 'orange'],
-      ['orange', 'orange', 'orange', 'white'],
-      ['green', 'white', 'blue', 'white']
+      ['blue', 'white', 'orange', 'white'],
+      ['orange', 'blue', 'orange', 'white'],
+      ['green', 'orange', 'white', 'blue']
     ]
   },
 
   {
     id: 'example_3',
     ready: true,
-    image: 'images/examples/example_3.png',
+    image: 'images/examples/example_3_p.png',
 
     maze: [
-      ['white', 'orange', 'white', 'white'],
-      ['yellow', 'orange', 'orange', 'white'],
-      ['orange', 'white', 'blue', 'orange'],
-      ['blue', 'orange', 'green', 'white']
+      ['white', 'orange', 'white', 'blue'],
+      ['yellow', 'blue', 'white', 'blue'],
+      ['orange', 'orange', 'blue', 'white'],
+      ['blue', 'white', 'orange', 'green']
     ]
   }
 ];

@@ -316,20 +316,22 @@ async function run(condition) {
       vm.answers.from_colour = 'green';
       vm.answers.to_colour = 'yellow';
       vm.answers.allowed_cells = 'coloured_only';
+      vm.answers.movement = 'all';
 
+      assert(vm.canContinue);
       vm.advance();
-      await tick();
+      await Vue.nextTick();
 
       assert.equal(vm.pageIndex, 1);
 
-      vm.answers.movement = 'all';
-      assert(!vm.canContinue);
-
+      vm.answers.odd_trial_cells = 'orange_only';
+      vm.answers.even_trial_cells = 'blue_only';
       vm.answers.retrospective = 'not_considered';
+      
       assert(vm.canContinue);
 
       vm.advance();
-      vm.advance();
+      await Vue.nextTick();
     }
 
     assert.equal(screens, before + 1, step.id);

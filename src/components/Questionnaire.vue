@@ -59,20 +59,24 @@
       </template>
 
       <template v-else>
-        <div class="question-block">
-          <label for="movement">
-            {{ config.movementPrompt }}
+        <div
+          v-for="item in parityItems"
+          :key="item.id"
+          class="question-block"
+        >
+          <label :for="item.id">
+            {{ item.prompt }}
           </label>
 
           <AnswerSelect
-            id="movement"
-            v-model="answers.movement"
-            :options="step.movementOptions"
+            :id="item.id"
+            v-model="answers[item.id]"
+            :options="item.options"
           />
         </div>
 
         <div
-          v-if="answers.movement"
+          v-if="parityAnswered"
           class="question-block"
         >
           <label for="retrospective">
@@ -108,6 +112,24 @@ import stepMixin from '../stepMixin';
 import AnswerSelect from './AnswerSelect.vue';
 import * as config from '../content/questionnaire';
 
+// Shuffle a copy without changing the source configuration.
+const shuffleOptions = (options) => {
+  const shuffled = options.map((option) => ({ ...option }));
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temporary = shuffled[i];
+
+    shuffled[i] = shuffled[j];
+    shuffled[j] = temporary;
+  }
+
+  return shuffled;
+};
+
+const validAnswer = (value, options) =>
+  options.some((option) => option.value === value);
+
 export default {
   name: 'Questionnaire',
 
@@ -121,19 +143,40 @@ export default {
       pageIndex: 0,
       savedPages: [],
 
+      // Randomize once when the component is created.
+      // Keep odd trials before even trials.
+      parityItems: config.parityItems.map((item) => ({
+        ...item,
+        options: shuffleOptions(item.options)
+      })),
+
       answers: {
         from_colour: '',
         to_colour: '',
         allowed_cells: '',
         movement: '',
+        odd_trial_cells: '',
+        even_trial_cells: '',
         retrospective: ''
       }
     };
   },
 
   computed: {
+    basicItems() {
+      // Preserve the movement option order already assigned
+      // to this participant by the experiment configuration.
+      return config.basicItems.map((item) => ({
+        ...item,
+        options:
+          item.id === 'movement'
+            ? this.step.movementOptions
+            : item.options
+      }));
+    },
+
     remainingBasicItems() {
-      return config.basicItems.filter(
+      return this.basicItems.filter(
         (item) =>
           !['from_colour', 'to_colour'].includes(item.id)
       );
@@ -142,42 +185,35 @@ export default {
     timingPhase() {
       return this.pageIndex === 0
         ? 'questionnaire_basic'
-        : 'questionnaire_movement';
+        : 'questionnaire_parity';
+    },
+
+    parityAnswered() {
+      return this.parityItems.every((item) =>
+        validAnswer(this.answers[item.id], item.options)
+      );
     },
 
     canContinue() {
-      const valid = (value, options) =>
-        options.some((option) => option.value === value);
-
       if (this.pageIndex === 0) {
-        return config.basicItems.every((item) =>
-          valid(this.answers[item.id], item.options)
+        return this.basicItems.every((item) =>
+          validAnswer(this.answers[item.id], item.options)
         );
       }
 
       return (
-        valid(
-          this.answers.movement,
-          this.step.movementOptions
-        ) &&
-        valid(
+        this.parityAnswered &&
+        validAnswer(
           this.answers.retrospective,
           this.step.retrospectiveOptions
         )
       );
-    }
-  },
+    },
 
-  methods: {
-    result() {
-      const questions = [
-        ...config.basicItems,
-
-        {
-          id: 'movement',
-          prompt: config.movementPrompt,
-          options: this.step.movementOptions
-        },
+    questionnaireItems() {
+      return [
+        ...this.basicItems,
+        ...this.parityItems,
 
         {
           id: 'retrospective',
@@ -185,6 +221,18 @@ export default {
           options: this.step.retrospectiveOptions
         }
       ];
+    }
+  },
+
+  methods: {
+    result() {
+      const oddItem = this.parityItems.find(
+        (item) => item.id === 'odd_trial_cells'
+      );
+
+      const evenItem = this.parityItems.find(
+        (item) => item.id === 'even_trial_cells'
+      );
 
       return {
         ...this.answers,
@@ -194,13 +242,23 @@ export default {
         questionnaire_answers_json:
           JSON.stringify(this.answers),
 
+        // Records the prompts and actual displayed options.
+        // Movement appears only once, within basicItems.
         questionnaire_items_json:
-          JSON.stringify(questions),
+          JSON.stringify(this.questionnaireItems),
 
         movement_option_order_json: JSON.stringify(
           this.step.movementOptions.map(
             (option) => option.value
           )
+        ),
+
+        odd_trial_option_order_json: JSON.stringify(
+          oddItem.options.map((option) => option.value)
+        ),
+
+        even_trial_option_order_json: JSON.stringify(
+          evenItem.options.map((option) => option.value)
         ),
 
         retrospective_option_order_json: JSON.stringify(
@@ -219,6 +277,8 @@ export default {
       ) {
         return;
       }
+
+      this.saveError = '';
 
       try {
         if (!this.savedPages.includes(this.pageIndex)) {

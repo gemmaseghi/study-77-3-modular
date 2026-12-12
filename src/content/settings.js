@@ -16,7 +16,7 @@ export const summaryPrompt =
   'Please summarize all the rules of the game in bullet points for the other player.';
 
 export const comparisonPrompt =
-  'Below you can see <strong>four different paths on the same grid</strong>. For each path, <strong>indicate what you think would happen if you submitted it in the game</strong>. <strong>Judge each path independently</strong>: none, some, or all four paths may be correct.';
+  'In this task, you will <strong>evaluate possible paths across three trials, numbered 1 to 3</strong>. <strong>For each trial</strong>, you will see <strong>four alternative paths on the same grid</strong>. For each path, indicate <strong>what you think would happen if you submitted it on that trial</strong>. <strong>Judge each path independently</strong>: none, some, or all four paths may be correct.';
 
   export const typingPrompt =
    'Please type your answer in the box. You cannot paste text from another source or page.';
@@ -71,21 +71,18 @@ export const makeInstructionParagraphs = (movementRule = '') => [
       </li>
 
       <li>
-        You <strong>can step only on coloured cells</strong>.
+        You <strong>can move in any direction</strong> (<strong>horizontally, vertically, and diagonally</strong>) from one cell to the next.
+      </li>
+
+      <li>
         You <strong>cannot step on white cells</strong>.
+        You <strong>can only step on coloured cells</strong>.
       </li>
 
       ${movementRule ? `<li>${movementRule}</li>` : ''}
     </ul>
   </div>`,
 
-  `<p>
-    Once you submit your path, you will receive feedback.
-    If your path follows all the rules, the feedback will be
-    <strong>“Correct!”</strong>.
-    If your path violates any of the rules, the feedback will be
-    <strong>“Incorrect!”</strong>.
-  </p>`
 ];
 
 export const taskInstructions = [
@@ -102,7 +99,6 @@ export const taskInstructions = [
       For each example, you will first select your path and then
       <strong>explain to the other participant why that path is
       correct</strong> according to the rules.
-      You will <strong>not receive feedback</strong> on these examples.
     </li>
 
     <li>

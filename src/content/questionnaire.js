@@ -19,6 +19,18 @@ export const colourOptions = choices([
 export const endpointPrompt =
   'A correct path needs to connect the [first colour] cell to the [second colour] cell, including both cells.';
 
+
+export const movementPrompt =
+  'Which movements are allowed in a correct path?';
+
+export const movementOptions = choices([
+  ['diagonal', 'Only diagonal movements.'],
+  ['orthogonal', 'Only horizontal and vertical movements.'],
+  ['all', 'Horizontal, vertical, and diagonal movements.'],
+  ['dont_know', 'I don’t know.']
+]);
+
+
 export const basicItems = [
   {
     id: 'from_colour',
@@ -42,41 +54,74 @@ export const basicItems = [
       ['white_only', 'Only white cells'],
       ['dont_know', 'I don’t know']
     ])
+  },
+
+  {
+    id: 'movement',
+    prompt: movementPrompt,
+    options: movementOptions
   }
 ];
 
-export const movementPrompt =
-  'According to your current understanding of the rules, which movements are allowed in a correct path?';
 
-export const movementOptions = choices([
-  ['diagonal', 'Only diagonal movements.'],
-  ['orthogonal', 'Only horizontal and vertical movements.'],
-  ['all', 'Horizontal, vertical, and diagonal movements.'],
-  ['dont_know', 'I don’t know.']
-]);
+export const oddTrialPrompt =
+  'On odd-numbered trials, which cells can you step on in a correct path, apart from the green and yellow cells?';
+
+export const evenTrialPrompt =
+  'On even-numbered trials, which cells can you step on in a correct path, apart from the green and yellow cells?';
+
+// Create separate option arrays for the two questions.
+const makeTrialColourOptions = () =>
+  choices([
+    ['orange_only', 'Only orange cells.'],
+    ['blue_only', 'Only blue cells.'],
+    [
+      'orange_and_blue',
+      'Orange cells and blue cells.'
+    ],
+    ['dont_know', 'I don’t know.']
+  ]);
+
+export const parityItems = [
+  {
+    id: 'odd_trial_cells',
+    prompt: oddTrialPrompt,
+    options: makeTrialColourOptions()
+  },
+
+  {
+    id: 'even_trial_cells',
+    prompt: evenTrialPrompt,
+    options: makeTrialColourOptions()
+  }
+];
 
 export const retrospectivePrompt =
-  'Before the previous question asked you which movements were allowed, which statement best describes your thinking?';
+  'Before the questions above asked you about allowed colours on odd- and even-numbered trials, which statement best describes your thinking?';
 
 export const retrospectiveOptions = choices([
   [
-    'considered_orthogonal',
-    'I had thought about movements and believed that only horizontal and vertical ones were allowed.'
+    'considered_orange_odd_blue_even',
+    'I thought that only orange was allowed on odd trials and only blue on even trials.'
   ],
+
   [
-    'considered_diagonal',
-    'I had thought about movements and believed that only diagonal ones were allowed.'
+    'considered_blue_odd_orange_even',
+    'I thought that only blue was allowed on odd trials and only orange on even trials.'
   ],
+
   [
-    'considered_all',
-    'I had thought about movements and believed that all movements were allowed.'
+    'considered_same_colours',
+    'I thought that orange and blue were both allowed on every trial.'
   ],
+
   [
     'considered_unsure',
-    'I had thought about movements but was unsure which ones were allowed.'
+    'I was unsure about which colours were allowed on which trials.'
   ],
+
   [
     'not_considered',
-    'I had not thought about whether some movements were not allowed.'
+    'I didn’t think that allowed colours could depend on the trial number.'
   ]
 ]);
