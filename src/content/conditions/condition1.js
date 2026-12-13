@@ -5,18 +5,20 @@ import {
 } from '../settings';
 
 const conditionSpecificRules = [
-  `Between the green start cell and the yellow finish cell, you <strong>can step
-  only on cells of one colour (blue or orange)
-  on odd-numbered rounds</strong>, and
-  <strong>only on cells of the other colour
-  on even-numbered rounds</strong>.`,
+  `Apart from the green and yellow cells,
+  <strong>which coloured cells you can step on in a correct path
+  depends on the round number</strong>.
+  The game has a <strong>fixed, hidden rule</strong>:
+  either <strong>only blue is allowed on odd rounds and only
+  orange on even rounds</strong>, or <strong>only orange is
+  allowed on odd rounds and only blue on even rounds</strong>.`,
 
-  `The <strong>game has a fixed, hidden rule that
-  determines which colour is allowed</strong> on odd-numbered rounds
-  and which is allowed on even-numbered rounds.
-  <strong>Using the wrong colour for a round makes your
-  path incorrect</strong>, even if it follows all the
-  other rules.`
+  `<strong>One of these two rules has already been set for this
+  game, but we have deliberately not told you which.</strong>
+  You will therefore complete the following tasks without knowing
+  which colour is allowed in each round.
+  <strong>A path using the wrong colour for that round is
+  incorrect</strong>, even if it follows all the other rules.`
 ];
 
 export default {
