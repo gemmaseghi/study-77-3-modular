@@ -9,12 +9,23 @@
         v-html="paragraph"
       ></div>
     </div>
-    <StimulusImage
+    <figure
       v-if="step.page.image"
-      :src="step.page.image"
-      :alt="step.page.imageAlt"
-      @ready="imageReady = true"
-    />
+      class="instruction-image-container"
+    >
+      <StimulusImage
+        :src="step.page.image"
+        :alt="step.page.imageAlt"
+        @ready="imageReady = true"
+      />
+
+      <figcaption
+        v-if="step.page.imageCaption"
+        class="instruction-image-caption"
+      >
+        {{ step.page.imageCaption }}
+      </figcaption>
+    </figure>
     <div class="instruction-navigation">
       <button
         v-if="canGoBack"
@@ -180,5 +191,26 @@ export default {
   justify-content: center;
   gap: 16px;
   margin-top: 28px;
+}
+
+.instruction-image-container {
+  width: 550px;
+  max-width: 100%;
+  margin: 24px auto;
+}
+
+.instruction-image-container img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.instruction-image-caption {
+  margin-top: 12px;
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: center;
+  color: #444;
 }
 </style>

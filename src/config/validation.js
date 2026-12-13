@@ -5,8 +5,14 @@ export const materialIssues = (session, content, plan) => {
     issues.push('Instruction condition ID mismatch.');
   }
 
-  if (content.condition.pages.length !== 3) {
-    issues.push('Provide a welcome page and two instruction pages.');
+  const expectedPageCount =
+    String(content.condition.id) === '2' ? 3 : 4;
+
+  if (content.condition.pages.length !== expectedPageCount) {
+    issues.push(
+      `Condition ${content.condition.id} must contain ${expectedPageCount} pages, ` +
+      'including the welcome page and task instructions.'
+    );
   }
 
   if (content.examples.length !== 3) {

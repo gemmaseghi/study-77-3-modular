@@ -2,7 +2,7 @@
   <Screen>
 
     <h2 class="trial-label">
-      TRIAL {{ step.round }}
+      ROUND {{ step.round }}
     </h2>
 
     <p>
@@ -27,9 +27,12 @@
 
     <p role="status">{{ notice }}</p>
 
-    <label :for="step.id + '-explanation'">
-      {{ explanationPrompt }}
-    </label>
+    <p class="task-prompt">
+      <label :for="step.id + '-explanation'">
+        {{ explanationPrompt }}
+      </label>
+    </p>
+    
 
     <p class="typing-note">{{ typingPrompt }}</p>
 
@@ -180,8 +183,14 @@ export default {
   display: table;
   margin: 20px auto 28px;
   padding: 10px 24px;
-  border: 2px solid #333;
+  border: 3px solid #333;
   border-radius: 6px;
   text-align: center;
+}
+.task-prompt {
+  font-size: 22px;
+  line-height: 1.6;
+  text-align: center;
+  margin-bottom: 20px;
 }
 </style>

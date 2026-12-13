@@ -65,10 +65,10 @@ export const basicItems = [
 
 
 export const oddTrialPrompt =
-  'On odd-numbered trials, which cells can you step on in a correct path, apart from the green and yellow cells?';
+  'On odd-numbered rounds, which cells can you step on in a correct path, apart from the green and yellow cells?';
 
 export const evenTrialPrompt =
-  'On even-numbered trials, which cells can you step on in a correct path, apart from the green and yellow cells?';
+  'On even-numbered rounds, which cells can you step on in a correct path, apart from the green and yellow cells?';
 
 // Create separate option arrays for the two questions.
 const makeTrialColourOptions = () =>
@@ -97,31 +97,31 @@ export const parityItems = [
 ];
 
 export const retrospectivePrompt =
-  'Before the questions above asked you about allowed colours on odd- and even-numbered trials, which statement best describes your thinking?';
+  'Before the questions above asked you about allowed colours on odd- and even-numbered rounds, which statement best describes your thinking?';
 
 export const retrospectiveOptions = choices([
   [
     'considered_orange_odd_blue_even',
-    'I thought that only orange was allowed on odd trials and only blue on even trials.'
+    'I thought that only orange was allowed on odd rounds and only blue on even rounds.'
   ],
 
   [
     'considered_blue_odd_orange_even',
-    'I thought that only blue was allowed on odd trials and only orange on even trials.'
+    'I thought that only blue was allowed on odd rounds and only orange on even rounds.'
   ],
 
   [
     'considered_same_colours',
-    'I thought that orange and blue were both allowed on every trial.'
+    'I thought that orange and blue were both allowed on every round.'
   ],
 
   [
     'considered_unsure',
-    'I was unsure about which colours were allowed on which trials.'
+    'I was unsure about which colours were allowed on which rounds.'
   ],
 
   [
     'not_considered',
-    'I didn’t think that allowed colours could depend on the trial number.'
+    'I didn’t think that allowed colours could depend on the round number.'
   ]
 ]);

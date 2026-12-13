@@ -2,7 +2,10 @@
   <Screen>
     <h2>Summarize the rules</h2>
 
-    <label for="rules-summary">{{ prompt }}</label>
+    <p class="task-prompt">
+      <label for="rules-summary">{{ prompt }}</label>
+    </p>
+    
     <p class="typing-note">{{ typingPrompt }}</p>
 
     <textarea
@@ -62,3 +65,11 @@ export default {
   }
 };
 </script>
+<style scoped>
+.task-prompt {
+  font-size: 22px;
+  line-height: 1.6;
+  text-align: center;
+  margin-bottom: 20px;
+}
+</style>

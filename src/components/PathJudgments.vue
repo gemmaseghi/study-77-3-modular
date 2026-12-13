@@ -7,7 +7,7 @@
     ></div>
 
     <h2 class="trial-label">
-      TRIAL {{ step.round }}
+      ROUND {{ step.round }}
     </h2>
 
     <div class="path-options">
@@ -26,7 +26,7 @@
         />
 
         <label :for="item.id">
-          What would happen if in this trial you submitted this path?
+          What would happen if in this round you submitted this path?
         </label>
 
         <AnswerSelect
@@ -200,7 +200,7 @@ export default {
 
 .comparison-instructions {
   max-width: 820px;
-  margin: 24px auto 45px;
+  margin: 24px auto 35px;
   font-size: 20px;
   line-height: 1.7;
   text-align: justify;
@@ -210,7 +210,7 @@ export default {
   display: table;
   margin: 20px auto 28px;
   padding: 10px 24px;
-  border: 2px solid #333;
+  border: 3px solid #333;
   border-radius: 6px;
   text-align: center;
 }

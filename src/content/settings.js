@@ -10,13 +10,13 @@ export const confidence = {
 };
 
 export const explanationPrompt =
-  'Explain to the other player why the path you selected is correct according to the rules';
+  'Explain to the other player why you selected this path, referring to the game’s rules.';
 
 export const summaryPrompt =
-  'Please summarize all the rules of the game in bullet points for the other player.';
+  'Please summarize the rules of the game in bullet points for the other player.';
 
 export const comparisonPrompt =
-  'In this task, you will <strong>evaluate possible paths across three trials, numbered 1 to 3</strong>. <strong>For each trial</strong>, you will see <strong>four alternative paths on the same grid</strong>. For each path, indicate <strong>what you think would happen if you submitted it on that trial</strong>. <strong>Judge each path independently</strong>: none, some, or all four paths may be correct.';
+  'In this task, you will <strong>evaluate possible paths for rounds 1, 2 and 3</strong>. <strong>For each round</strong>, you will see <strong>four alternative paths on the same grid</strong>. For each path, indicate <strong>what you think would happen if you submitted it in that round</strong>. <strong>Judge each path independently</strong>: none, some, or all four paths may be correct. <strong>If you cannot determine whether it would be correct or incorrect</strong>, select <strong>"I don’t know"</strong>.';
 
   export const typingPrompt =
    'Please type your answer in the box. You cannot paste text from another source or page.';
@@ -31,7 +31,7 @@ export const welcomePage = {
     </p>`,
 
     `<p>
-      In the next page, you will read the instructions of a game. After that, you will be asked to complete a few tasks with the goal of explaining the rules of the game to another participant.
+      In the next page, you will read the instructions of a game. Please, read them carefully, because after that, you will be asked to complete a few tasks with the goal of explaining the rules of the game to another participant.
     </p>`,
 
     `<p>
@@ -43,47 +43,82 @@ export const welcomePage = {
   imageAlt: ''
 };
 
-export const makeInstructionParagraphs = (movementRule = '') => [
-  `<p>
-    In each round of the game, you will see a grid containing
-    white and coloured cells. Your task is to select a
-    <strong>path connecting the green cell to the yellow cell</strong>.
-  </p>`,
+export const makeInstructionParagraphs = (
+  additionalRules = '',
+  section = 'all'
+) => {
+  const introduction = [
+    `<p>
+      In each round of the game, <strong>you will see a grid containing
+      white and coloured cells</strong>, with the
+      <strong>round number shown above it</strong>.
+      The <strong>goal</strong>, in each round, is to
+      <strong>select a path connecting the green cell to the yellow cell</strong>.
+    </p>`,
 
-  `<p>
-    Click on the cells in the order you want to visit them.
-    A <strong>black cross</strong> will appear <strong>on each selected cell.</strong>
-  </p>`,
+    `<p>
+      Click on the cells in the order you want to visit them.
+      A <strong>black cross</strong> will appear
+      <strong>on each selected cell.</strong>
+      Each grid may have more than one correct path.
+    </p>`,
 
-  `<p>
-    <strong>
-      A path does not need to be the shortest possible path to be correct.
-    </strong>
-    Each grid may have more than one correct path.
-  </p>`,
+    ...(section === 'intro'
+      ? [
+          `<p>
+            Click on "Next" to read the rules of the game
+            and learn how to select a correct path.
+          </p>`
+        ]
+      : [])
+  ];
 
-  `<div class="instruction-rules">
-    <p><strong><u>Rules:</u></strong></p>
+  const rules = [
+    `<div class="instruction-rules">
+      <p><strong><u>Rules:</u></strong></p>
 
-    <ul>
-      <li>
-        Your path must <strong>connect</strong> the <strong>green cell to</strong> the <strong>yellow cell</strong>, <strong>including both cells</strong>.
-      </li>
+      <ul>
+        <li>
+          Your path must <strong>connect the green cell to
+          the yellow cell</strong> (it <strong>doesn't need to be the shortest possible path</strong> to be correct).
+          In addition to the cells between them,
+          <strong>
+            you must always mark both the green and yellow
+            cells with a cross
+          </strong>.
+        </li>
 
-      <li>
-        You <strong>can move in any direction</strong> (<strong>horizontally, vertically, and diagonally</strong>) from one cell to the next.
-      </li>
+        <li>
+          You <strong>can move in any direction</strong>
+          (<strong>horizontally, vertically, and diagonally</strong>)
+          from one cell to the next.
+        </li>
 
-      <li>
-        You <strong>cannot step on white cells</strong>.
-        You <strong>can only step on coloured cells</strong>.
-      </li>
+        <li>
+          You <strong>cannot step on white cells</strong>.
+          You <strong>can only step on coloured cells</strong>.
+        </li>
 
-      ${movementRule ? `<li>${movementRule}</li>` : ''}
-    </ul>
-  </div>`,
+        ${(Array.isArray(additionalRules)
+          ? additionalRules
+          : [additionalRules])
+          .filter(Boolean)
+          .map(rule => `<li>${rule}</li>`)
+          .join('')}
+      </ul>
+    </div>`
+  ];
 
-];
+  if (section === 'intro') {
+    return introduction;
+  }
+
+  if (section === 'rules') {
+    return rules;
+  }
+
+  return [...introduction, ...rules];
+};
 
 export const taskInstructions = [
   `<p>
@@ -95,24 +130,23 @@ export const taskInstructions = [
   `<ul>
     <li>
       In the <strong>first task</strong>, you will
-      <strong>select a path in three example grids</strong>.
-      For each example, you will first select your path and then
-      <strong>explain to the other participant why that path is
-      correct</strong> according to the rules.
+      <strong>select a path for rounds 1, 2, and 3</strong>.
+      In each round, you will first select your path and then
+      <strong>explain to the other participant why you chose it based on the rules you read</strong>.
     </li>
 
     <li>
       In the <strong>second task</strong>, you will
-      <strong>summarize all the rules of the game in bullet points</strong>
+      <strong>summarize the rules of the game in bullet points</strong>
       for the other participant.
     </li>
 
     <li>
-      In the <strong>third task</strong>, you will see different
-      possible paths in the same grid and
-      <strong>judge whether each path is correct or incorrect</strong>
-      according to your understanding of the rules.
+      In the <strong>third task</strong>, instead of selecting a path yourself, you will <strong>evaluate pre-selected paths for
+      rounds 1, 2, and 3</strong>. For each round, you will see
+      <strong>different possible paths on the same grid</strong> and <strong>judge whether each path is correct or incorrect in that round</strong>. 
     </li>
+
   </ul>`,
 
   `<p>

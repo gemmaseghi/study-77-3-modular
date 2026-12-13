@@ -113,12 +113,13 @@ async function run(condition) {
 
   const plan = makePlan(session, content);
 
+  const expectedInstructionCount =
+  String(condition) === '2' ? 3 : 4;
+
   assert.deepEqual(
     plan.map((s) => s.kind),
     [
-      'instruction',
-      'instruction',
-      'instruction',
+      ...Array(expectedInstructionCount).fill('instruction'),
       'confidence',
       'path',
       'path',
@@ -179,9 +180,18 @@ async function run(condition) {
     const before = screens;
 
     if (step.kind === 'instruction') {
+      // Pages with an image must wait until it loads.
+      if (step.page.image) {
+        vm.next();
+        assert.equal(screens, before);
+
+        // Simulate the image's ready event.
+        vm.imageReady = true;
+        await tick();
+      }
+
       vm.next();
     }
-
     if (step.kind === 'confidence') {
       const firstValue = {
         '1': 0,

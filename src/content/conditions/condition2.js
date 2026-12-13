@@ -12,10 +12,12 @@ export default {
     {
       id: 'instructions_1',
       ready: true,
-      title: 'Instructions: the Game',
+      title: 'Instructions',
       paragraphs: makeInstructionParagraphs(),
-      image: '',
-      imageAlt: 'Game instructions'
+      image: 'images/instructions/example_instructions.png',
+      imageAlt: 'Example of two rounds',
+      imageCaption:
+        'Example of two rounds, each containing a grid.'
     },
 
     {
