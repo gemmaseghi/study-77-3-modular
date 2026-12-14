@@ -72,10 +72,7 @@ export default {
     },
 
     canGoBack() {
-      return (
-        this.step.page.id === 'instructions_2' &&
-        this.step.index > 1
-      );
+      return this.step.index > 1;
     }
   },
 
