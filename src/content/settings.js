@@ -31,7 +31,7 @@ export const welcomePage = {
     </p>`,
 
     `<p>
-      In the next page, you will read the instructions of a game. Please, read them carefully, because after that, you will be asked to complete a few tasks with the goal of explaining the rules of the game to another participant.
+      In the next page, <strong>you will read the instructions of a game</strong>. Please, read them carefully, because after that, you will be asked to explain them to another person, Marie, who wants to learn the game. <strong>ou will not play the game yourself, but you will complete three short tasks to explain it to Marie</strong>.
     </p>`,
 
     `<p>
@@ -75,7 +75,7 @@ export const makeInstructionParagraphs = (
 
   const rules = [
     `<div class="instruction-rules">
-      <p><strong><u>Rules:</u></strong></p>
+      <p><strong><u>Here are the rules you need to learn:</u></strong></p>
 
       <ul>
         <li>
@@ -86,6 +86,13 @@ export const makeInstructionParagraphs = (
             you must always mark both the green and yellow
             cells with a cross
           </strong>.
+        </li>
+
+        <li>
+          Click on the cells in the order you want to visit them.
+          A <strong>black cross</strong> will appear
+          <strong>on each selected cell.</strong>
+          Each grid may have more than one correct path.
         </li>
 
         <li>

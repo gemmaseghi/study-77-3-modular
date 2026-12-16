@@ -2,8 +2,8 @@ const choices = (pairs) =>
   pairs.map(([value, label]) => ({ value, label }));
 
 export const judgmentOptions = choices([
-  ['correct', 'It would be correct'],
-  ['incorrect', 'It would be incorrect'],
+  ['correct', '1 point'],
+  ['incorrect', '0 points'],
   ['dont_know', 'I don’t know']
 ]);
 
@@ -97,7 +97,7 @@ export const parityItems = [
 ];
 
 export const retrospectivePrompt =
-  'Before the questions above asked you about allowed colours on odd- and even-numbered rounds, which statement best describes your thinking?';
+  'Before the previous question, which statement best describes your thinking?';
 
 export const retrospectiveOptions = choices([
   [
