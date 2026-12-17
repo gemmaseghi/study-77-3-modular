@@ -47,7 +47,7 @@
     ></textarea>
 
     <button
-      :disabled="!canContinue || !clockReady || finished"
+      :disabled="!imageReady || !clockReady || finished"
       @click="next"
     >
       Next
@@ -60,6 +60,7 @@
 <script>
 import stepMixin from '../stepMixin';
 import MazeGrid from './MazeGrid.vue';
+import { colourAt } from '../gameRules';
 import {
   explanationPrompt,
   typingPrompt
@@ -116,7 +117,16 @@ export default {
     selectCell(cell) {
       if (!this.imageReady || !this.clockReady || this.finished) return;
 
+      if (!this.path.length && colourAt(this.step.trial.maze, cell) !== 'green') {
+        this.notice = 'Please start your path on the green cell.';
+        this.action('click', { cell: cell.slice(), accepted: false, reason: 'start_not_green' });
+        return;
+      }
       const last = this.path[this.path.length - 1];
+      if (last && colourAt(this.step.trial.maze, last) === 'yellow') {
+        this.notice = 'Your path has reached yellow. Submit it, or reset to choose another path.';
+        return;
+      }
 
       const distance = last
         ? Math.max(
@@ -155,7 +165,20 @@ export default {
     },
 
     next() {
-      if (!this.canContinue) return;
+      if (!this.imageReady || !this.clockReady || this.finished) return;
+      if (colourAt(this.step.trial.maze, this.path[0]) !== 'green') {
+        this.notice = 'Please start your path on the green cell.';
+        return;
+      }
+      if (colourAt(this.step.trial.maze, this.path[this.path.length - 1]) !== 'yellow') {
+        this.notice = 'Please end your path on the yellow cell before submitting.';
+        this.action('invalid_submission', { reason: 'end_not_yellow' });
+        return;
+      }
+      if (!this.canContinue) {
+        this.notice = 'Please explain why you selected this path before continuing.';
+        return;
+      }
 
       const colours = this.path.map(
         ([r, c]) => this.step.trial.maze[r][c]
@@ -190,7 +213,7 @@ export default {
 .task-prompt {
   font-size: 22px;
   line-height: 1.6;
-  text-align: center;
+  text-align: justify;
   margin-bottom: 20px;
 }
 </style>

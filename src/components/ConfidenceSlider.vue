@@ -79,15 +79,14 @@ export default {
   },
 
   mounted() {
-    if (this.step.occasion !== 'before_questionnaire') {
+    if (!['before_questionnaire', 'after_round'].includes(this.step.occasion)) {
       return;
     }
 
-    const earlier = this.$magpie.getAllData().find(
-      (row) =>
-        row.trial_type === 'confidence_response' &&
-        row.confidence_occasion === 'after_instructions'
-    );
+    const previous = this.$magpie.getAllData().filter(row => row.trial_type === 'confidence_response');
+    const earlier = this.step.occasion === 'before_questionnaire'
+      ? previous.find(row => row.confidence_occasion === 'after_instructions')
+      : previous[previous.length - 1];
 
     if (
       earlier &&

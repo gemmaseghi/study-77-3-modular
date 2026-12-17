@@ -1,14 +1,34 @@
 <template>
   <Screen>
     <h2>
-      Questionnaire: {{ pageIndex + 1 }} of 2
+      Questionnaire: {{ pageIndex + 1 }} of {{ pageCount }}
     </h2>
 
     <form
       class="questionnaire-form"
       @submit.prevent="advance"
     >
-      <template v-if="pageIndex === 0">
+      <template v-if="isGame && pageIndex === 0">
+        <div class="question-block">
+          <label for="noticed">{{ config.experienceQuestions.noticed }}</label>
+          <AnswerSelect id="noticed" v-model="answers.noticed" :options="config.yesNoOptions" />
+        </div>
+        <div v-if="answers.noticed === 'yes'" class="question-block">
+          <label for="noticed-details">{{ config.experienceQuestions.noticed_details }}</label>
+          <textarea id="noticed-details" v-model="answers.noticed_details" rows="4"
+            @paste.prevent @drop.prevent @beforeinput="preventInsertion"></textarea>
+        </div>
+        <div class="question-block">
+          <label for="suspected">{{ config.experienceQuestions.suspected }}</label>
+          <AnswerSelect id="suspected" v-model="answers.suspected" :options="config.yesNoOptions" />
+        </div>
+        <div v-if="answers.suspected === 'yes'" class="question-block">
+          <label for="suspected-rule">{{ config.experienceQuestions.suspected_rule }}</label>
+          <textarea id="suspected-rule" v-model="answers.suspected_rule" rows="4"
+            @paste.prevent @drop.prevent @beforeinput="preventInsertion"></textarea>
+        </div>
+      </template>
+      <template v-else-if="pageIndex === basicPageIndex">
         <p>
           Answer according to your understanding of the game.
         </p>
@@ -76,7 +96,7 @@
         </div>
 
         <div
-          v-if="parityAnswered"
+          v-if="!isGame && parityAnswered"
           class="question-block"
         >
           <label for="retrospective">
@@ -96,7 +116,7 @@
           type="submit"
           :disabled="!canContinue || !clockReady || finished"
         >
-          {{ pageIndex === 0 ? 'Next' : 'Finish' }}
+          {{ pageIndex === pageCount - 1 ? 'Finish' : 'Next' }}
         </button>
       </div>
     </form>
@@ -157,12 +177,16 @@ export default {
         movement: '',
         odd_trial_cells: '',
         even_trial_cells: '',
-        retrospective: ''
+        retrospective: '',
+        ...(this.step.variant === 'game' ? { noticed: '', noticed_details: '', suspected: '', suspected_rule: '' } : {})
       }
     };
   },
 
   computed: {
+    isGame() { return this.step.variant === 'game'; },
+    pageCount() { return this.isGame ? 3 : 2; },
+    basicPageIndex() { return this.isGame ? 1 : 0; },
     basicItems() {
       // Preserve the movement option order already assigned
       // to this participant by the experiment configuration.
@@ -183,9 +207,8 @@ export default {
     },
 
     timingPhase() {
-      return this.pageIndex === 0
-        ? 'questionnaire_basic'
-        : 'questionnaire_parity';
+      if (this.isGame && this.pageIndex === 0) return 'questionnaire_experience';
+      return this.pageIndex === this.basicPageIndex ? 'questionnaire_basic' : 'questionnaire_parity';
     },
 
     parityAnswered() {
@@ -195,7 +218,13 @@ export default {
     },
 
     canContinue() {
-      if (this.pageIndex === 0) {
+      if (this.isGame && this.pageIndex === 0) {
+        return validAnswer(this.answers.noticed, config.yesNoOptions) &&
+          validAnswer(this.answers.suspected, config.yesNoOptions) &&
+          (this.answers.noticed !== 'yes' || !!this.answers.noticed_details.trim()) &&
+          (this.answers.suspected !== 'yes' || !!this.answers.suspected_rule.trim());
+      }
+      if (this.pageIndex === this.basicPageIndex) {
         return this.basicItems.every((item) =>
           validAnswer(this.answers[item.id], item.options)
         );
@@ -203,28 +232,29 @@ export default {
 
       return (
         this.parityAnswered &&
-        validAnswer(
+        (this.isGame || validAnswer(
           this.answers.retrospective,
           this.step.retrospectiveOptions
-        )
+        ))
       );
     },
 
     questionnaireItems() {
       return [
+        ...(this.isGame ? Object.entries(config.experienceQuestions).map(([id, prompt]) => ({
+          id, prompt, options: ['noticed', 'suspected'].includes(id) ? config.yesNoOptions : []
+        })) : []),
         ...this.basicItems,
         ...this.parityItems,
-
-        {
-          id: 'retrospective',
-          prompt: config.retrospectivePrompt,
-          options: this.step.retrospectiveOptions
-        }
+        ...(this.isGame ? [] : [{
+          id: 'retrospective', prompt: config.retrospectivePrompt, options: this.step.retrospectiveOptions
+        }])
       ];
     }
   },
 
   methods: {
+    preventInsertion(e) { if (['insertFromPaste', 'insertFromDrop'].includes(e.inputType)) e.preventDefault(); },
     result() {
       const oddItem = this.parityItems.find(
         (item) => item.id === 'odd_trial_cells'
@@ -234,13 +264,20 @@ export default {
         (item) => item.id === 'even_trial_cells'
       );
 
+      const answers = { ...this.answers };
+      if (this.isGame) {
+        delete answers.retrospective;
+        if (answers.noticed !== 'yes') answers.noticed_details = '';
+        if (answers.suspected !== 'yes') answers.suspected_rule = '';
+      }
       return {
-        ...this.answers,
+        ...answers,
+        questionnaire_variant: this.step.variant,
 
         endpoint_statement: config.endpointPrompt,
 
         questionnaire_answers_json:
-          JSON.stringify(this.answers),
+          JSON.stringify(answers),
 
         // Records the prompts and actual displayed options.
         // Movement appears only once, within basicItems.
@@ -262,7 +299,7 @@ export default {
         ),
 
         retrospective_option_order_json: JSON.stringify(
-          this.step.retrospectiveOptions.map(
+          this.isGame ? [] : this.step.retrospectiveOptions.map(
             (option) => option.value
           )
         )
@@ -297,7 +334,7 @@ export default {
         return;
       }
 
-      if (this.pageIndex === 1) {
+      if (this.pageIndex === this.pageCount - 1) {
         this.finish({
           trial_type: 'questionnaire',
           ...this.result()

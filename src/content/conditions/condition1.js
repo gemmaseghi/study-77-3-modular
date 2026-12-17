@@ -1,10 +1,6 @@
-import {
-  welcomePage,
-  makeInstructionParagraphs,
-  taskInstructions
-} from '../settings';
+import { makeConditionPages } from '../settings';
 
-const conditionSpecificRules = [
+export const conditionSpecificRules = [
   `Apart from the green and yellow cells,
   <strong>which coloured cells you can step on in a correct path
   depends on the round number</strong>.
@@ -21,49 +17,20 @@ const conditionSpecificRules = [
   incorrect</strong>, even if it follows all the other rules.`
 ];
 
+// Shared by the feedback and communication studies; edit independently of the
+// representation instructions. Participants can learn the rule from feedback.
+export const gameConditionSpecificRules = [
+  conditionSpecificRules[0],
+  `<strong>One of these two rules has already been set for this game,
+  but we have deliberately not told you which.</strong>
+  You will begin without knowing which colour is allowed in each round.
+  <strong>A path using the wrong colour for that round is incorrect</strong>,
+  even if it follows all the other rules.`
+];
+
 export default {
   id: '1',
-
-  pages: [
-    welcomePage,
-
-    {
-      id: 'instructions_1',
-      ready: true,
-      title: 'Instructions: the Game',
-
-      paragraphs: makeInstructionParagraphs('', 'intro'),
-
-      image: '',
-      imageAlt: ''
-    },
-
-    {
-      id: 'instructions_2',
-      ready: true,
-      title: 'Instructions: the Rules',
-
-      paragraphs: makeInstructionParagraphs(
-        conditionSpecificRules,
-        'rules'
-      ),
-
-      image: 'images/instructions/example_instructions.png',
-      imageAlt:
-        'Two examples of numbered rounds, each containing a grid',
-      imageCaption:
-        'Example of two rounds, each containing a grid.'
-    },
-
-    {
-      id: 'task_instructions',
-      ready: true,
-      title: 'Instructions: your tasks',
-
-      paragraphs: [...taskInstructions],
-
-      image: '',
-      imageAlt: ''
-    }
-  ]
+  additionalRules: conditionSpecificRules,
+  gameAdditionalRules: gameConditionSpecificRules,
+  pages: makeConditionPages(conditionSpecificRules)
 };

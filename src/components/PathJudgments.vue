@@ -26,13 +26,13 @@
         />
 
         <label :for="item.id">
-          What would happen if in this round you submitted this path?
+          How many points would this path earn in this round?
         </label>
 
         <AnswerSelect
           :id="item.id"
           v-model="answers[item.id]"
-          :options="options"
+          :options="item.options"
         />
       </section>
     </div>
@@ -55,9 +55,6 @@ import stepMixin from '../stepMixin.js';
 import MazeGrid from './MazeGrid.vue';
 import AnswerSelect from './AnswerSelect.vue';
 
-import {
-  judgmentOptions
-} from '../content/questionnaire.js';
 
 import {
   comparisonPrompt
@@ -75,7 +72,6 @@ export default {
 
   data() {
     return {
-      options: judgmentOptions,
       prompt: comparisonPrompt,
 
       loaded: Object.fromEntries(
@@ -105,7 +101,7 @@ export default {
       return (
         this.imagesReady &&
         this.step.paths.every((path) =>
-          this.options.some(
+          path.options.some(
             (option) =>
               option.value === this.answers[path.id]
           )
@@ -116,13 +112,11 @@ export default {
 
   methods: {
     next() {
-      if (!this.canContinue) return;
+      if (!this.canContinue || !this.clockReady || this.finished) return;
 
       const positions = [
-        'top_left',
-        'top_right',
-        'bottom_left',
-        'bottom_right'
+        'left',
+        'right'
       ];
 
       const results = this.step.paths.map(
@@ -130,6 +124,8 @@ export default {
           id: path.id,
           position: positions[index],
           cells: path.cells,
+          option_order: path.options.map(option => option.value),
+          options: path.options,
 
           colours: path.cells.map(
             ([row, column]) =>
@@ -138,7 +134,7 @@ export default {
 
           answer: this.answers[path.id],
 
-          answer_label: this.options.find(
+          answer_label: path.options.find(
             (option) =>
               option.value === this.answers[path.id]
           ).label
@@ -153,6 +149,7 @@ export default {
 
         columns[result.id + '_position'] =
           result.position;
+        columns[result.id + '_option_order_json'] = JSON.stringify(result.option_order);
       });
 
       this.finish({
@@ -213,5 +210,8 @@ export default {
   border: 3px solid #333;
   border-radius: 6px;
   text-align: center;
+}
+@media (max-width: 600px) {
+  .path-options { grid-template-columns: 1fr; }
 }
 </style>

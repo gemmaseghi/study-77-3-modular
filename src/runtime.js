@@ -17,8 +17,8 @@ export const metadata = {
   session_key: sessionKey,
   content_revision: contentRevision,
   code_revision:
-    process.env.VUE_APP_BUILD_SHA || 'movement-representation-v1',
-  logging_schema: 'movement-representation-1'
+    process.env.VUE_APP_BUILD_SHA || 'parity-three-studies-v2',
+  logging_schema: 'parity-three-studies-2'
 };
 
 // Retained for compatibility with the unused older scoring components.

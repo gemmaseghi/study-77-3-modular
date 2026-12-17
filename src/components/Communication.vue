@@ -1,65 +1,32 @@
 <template>
   <Screen>
-    <template v-if="step.kind === 'message-intro'">
-      <h2>A message from another player</h2>
-      <p>{{ content.introduction }}</p>
-      <button :disabled="!clockReady || finished" @click="open">
-        {{ content.openLabel }}
-      </button>
-    </template>
-    <template v-else-if="step.kind === 'message'">
-      <h2>{{ content.title }}</h2>
-      <div class="message prose">
-        <p v-for="(p, i) in content.paragraphs" :key="i">{{ p }}</p>
-      </div>
-      <button :disabled="!clockReady || finished" @click="read">
-        Write a reply
-      </button>
-    </template>
-    <template v-else>
-      <h2>Reply to the other player</h2>
-      <label for="reply">{{ content.replyPrompt }}</label>
-      <textarea id="reply" v-model="reply" rows="7" required></textarea>
-      <button
-        :disabled="!reply.trim() || !clockReady || finished"
-        @click="send"
-      >
-        Continue
-      </button>
-    </template>
+    <h2>{{ step.message.title }}</h2>
+    <div class="player-message"><p v-for="(text, i) in step.message.paragraphs" :key="i">{{ text }}</p></div>
+    <label for="player-reply">{{ step.message.replyPrompt }}</label>
+    <p class="typing-note">{{ typingPrompt }}</p>
+    <textarea id="player-reply" v-model="reply" rows="6" :disabled="finished"
+      @paste.prevent @drop.prevent @beforeinput="preventInsertion"></textarea>
+    <button :disabled="!reply.trim() || !clockReady || finished" @click="send">{{ step.message.nextLabel }}</button>
     <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
   </Screen>
 </template>
 <script>
 import stepMixin from '../stepMixin';
-import { communication } from '../content/settings';
+import { typingPrompt } from '../content/settings';
 export default {
-  name: 'Communication',
-  mixins: [stepMixin],
-  data() {
-    return { content: communication, reply: '' };
-  },
+  name: 'Communication', mixins: [stepMixin],
+  data() { return { reply: '', typingPrompt }; },
   methods: {
-    open() {
-      this.finish({
-        trial_type: 'message_opened',
-        message_intro: this.content.introduction
-      });
-    },
-    read() {
-      this.finish({
-        trial_type: 'message_read',
-        message_text_json: JSON.stringify(this.content.paragraphs)
-      });
-    },
+    preventInsertion(e) { if (['insertFromPaste', 'insertFromDrop'].includes(e.inputType)) e.preventDefault(); },
     send() {
-      if (this.reply.trim())
-        this.finish({
-          trial_type: 'player_reply',
-          player_reply: this.reply.trim(),
-          reply_prompt: this.content.replyPrompt
-        });
+      if (!this.reply.trim()) return;
+      this.finish({ trial_type: 'player_reply', message_id: this.step.message.id,
+        message_text_json: JSON.stringify(this.step.message.paragraphs),
+        player_reply: this.reply.trim(), reply_prompt: this.step.message.replyPrompt });
     }
   }
 };
 </script>
+<style scoped>
+.player-message { margin: 24px auto; padding: 20px; border: 2px solid #31638a; border-radius: 8px; max-width: 740px; font-size: 20px; line-height: 1.7; text-align: justify; }
+</style>

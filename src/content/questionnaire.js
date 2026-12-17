@@ -125,3 +125,12 @@ export const retrospectiveOptions = choices([
     'I didn’t think that allowed colours could depend on the round number.'
   ]
 ]);
+
+// Asked BEFORE the parity questions in the two game studies.
+export const experienceQuestions = {
+  noticed: 'Did you notice anything unexpected or peculiar while playing the game?',
+  noticed_details: 'What did you notice?',
+  suspected: 'While playing, did you suspect that there was a rule missing from, or different from, the instructions?',
+  suspected_rule: 'What rule did you suspect? Please describe it.'
+};
+export const yesNoOptions = choices([['yes', 'Yes'], ['no', 'No']]);

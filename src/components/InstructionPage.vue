@@ -12,6 +12,7 @@
     <figure
       v-if="step.page.image"
       class="instruction-image-container"
+      :style="step.page.imageWidth ? { width: step.page.imageWidth + 'px' } : {}"
     >
       <StimulusImage
         :src="step.page.image"

@@ -3,15 +3,17 @@ import condition2 from './conditions/condition2';
 import condition3 from './conditions/condition3';
 import examples from './examples';
 import forcedChoice from './forcedChoice';
-
-export const conditions = {
-  1: condition1,
-  2: condition2,
-  3: condition3
+import trials from './trials';
+import { makeConditionPages, makeInstructionParagraphs } from './settings';
+export const conditions = { 1: condition1, 2: condition2, 3: condition3 };
+export const getContent = (id, study = 'initial') => {
+  const condition = conditions[id];
+  const game = study !== 'initial';
+  const rules = game && condition.gameAdditionalRules !== undefined
+    ? condition.gameAdditionalRules : condition.additionalRules;
+  return {
+    condition: { ...condition, pages: makeConditionPages(rules, game) },
+    rulesSummary: makeInstructionParagraphs(rules),
+    examples, forcedChoice, trials
+  };
 };
-
-export const getContent = (id) => ({
-  condition: conditions[id],
-  examples,
-  forcedChoice
-});

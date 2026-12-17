@@ -1,17 +1,26 @@
-# Validation of this delivery
+# Validation of the three-study update
 
-- Component/data checks passed for all 18 configurations (12 main + 6 without examples), each with yes and no follow-up branches.
-- Eight end-to-end runs of the production app in headless Chromium covered all four formats, both norming formats without examples, and full-experiment condition branching.
-- Counts verified: 22 predictions and 23 sliders in full formats; 8 feedback screens in communication; 22 feedback screens in full-feedback; 3 explanatory examples only where enabled.
-- Required scores, explanations, summaries and replies; whitespace-only replies blocked; zero and negative values accepted.
-- Questionnaire: separate endpoints/white controls; values -5 through +5 including zero; four retrospective options; appropriate before-message versus before-mixed-path anchors.
-- A further browser run used in-memory test scores to verify real zero-score feedback, required replies and negative message evaluation with a required explanation. These test scores were not inserted into the delivered content.
-- Real Magpie HTTP submission was tested against a LOCAL mock endpoint only. Its JSON payload was an array with the same keys in every row.
-- Browser CSV export was parsed back with Python: 237 rows and 91 columns, no accidental extra rows, original multiline responses recovered exactly from JSON companion columns.
-- Preview mode made no remote server submissions. Invalid links and unfinished live links displayed a setup error.
-- The production build and docs copy succeeded. Existing Magpie dependencies emit optional-module/CSS/performance warnings; the app's tested paths ran without JavaScript errors.
-- The questionnaire layout was visually inspected from a browser screenshot.
+## Passed
 
-No actual participant data was submitted to the remote Magpie server. Remote experiment permissions, server acceptance and Prolific completion must be verified with your own final configured test before recruitment.
+- `npm run check`: all nine combinations (representation, feedback and communication × conditions 1, 2 and 3).
+- All active Vue templates compile without template errors.
+- Exactly three initial instruction pages in each combination, correct task/break ordering, two representation confidence screens, eight game confidence screens, and communication only after round 1's confidence screen.
+- Previous instruction navigation, revisit logging, duplicate-click guards and required explanations/replies.
+- Practice/game start-on-green and end-on-yellow guidance, with diagonal neighbouring movement accepted.
+- Eight rounds with exactly two judgment paths; independent path/option shuffling and recording of actual display positions and option orders.
+- Objective scoring on all eight grids, both monochrome routes, invalid white/endpoint paths and all configured judgment path types.
+- One free test and one free reread across the full game, later 0.5-point charges, no test-score award, cancelled tests remaining free, main-path preservation, and negative balances.
+- Game submission validation recomputes scores and help charges; missing completion records and deliberately corrupted charges are rejected.
+- Questionnaire required responses and Yes-description branches, multiline text preservation, uniform CSV/JSON columns and timing invariants.
+- Independent image audit: all 16 cell centres in each of the three example PNGs and eight trial PNGs match their configured colour matrices (176 cells, zero mismatches).
+- `npm run build:docs` completed; the included `docs` folder is the refreshed production build.
 
-The scaffold contains placeholders, not approved instructions, stimulus grids or scoring values. Runtime material checks prevent collecting live data with unfinished required content. Browser timings use performance.now after Vue DOM updates; they are not calibrated physical onset measurements.
+## Limits and notes
+
+The tests exercise Vue component state/methods and compile templates, but are not a completed browser interaction or screenshot test. This execution environment had no usable browser binary; downloading one was blocked. Inspect the local previews, particularly the desktop/mobile layout, before recruiting.
+
+Production compilation emitted Vue/Magpie CSS export warnings, the optional missing WebGazer warning, and bundle-size warnings. The build completed successfully. Eye tracking is not used by these studies. The environment also required a temporary Node network-interface fallback for the build; that environment-specific shim is not included in the project.
+
+No results were submitted to the collection server, no repository was pushed, and no live site was published. The actual recipient photo was not supplied, so its slot remains empty. The communication message and new experience-question wording are editable drafts for review.
+
+Source and deployment files are included; `node_modules`, temporary audit files and duplicate `dist` output are excluded from the delivery. Install dependencies with `npm ci` before serving or rebuilding.

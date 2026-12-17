@@ -14,7 +14,7 @@
 
     <template v-else>
       <aside v-if="session.preview" class="preview-banner">
-        Preview · condition {{ session.condition }} · no server submission
+        Preview · {{ session.study }} · condition {{ session.condition }} · no server submission
 
         <details v-if="issues.length">
           <summary>{{ issues.length }} material checks remain</summary>
@@ -25,7 +25,7 @@
       </aside>
 
       <Experiment
-        title="Maze representation study"
+        title="Maze study"
         :validate-submission="validate"
       >
         <component
@@ -54,6 +54,9 @@ import PathJudgments from './components/PathJudgments.vue';
 import RulesSummary from './components/RulesSummary.vue';
 import Questionnaire from './components/Questionnaire.vue';
 import EndScreen from './components/EndScreen.vue';
+import BreakScreen from './components/BreakScreen.vue';
+import GameRound from './components/GameRound.vue';
+import Communication from './components/Communication.vue';
 
 export default {
   name: 'App',
@@ -65,12 +68,15 @@ export default {
     PathJudgments,
     RulesSummary,
     Questionnaire,
-    EndScreen
+    EndScreen,
+    BreakScreen,
+    GameRound,
+    Communication
   },
 
   data() {
     const errors = [...session.errors];
-    const content = errors.length ? null : getContent(session.condition);
+    const content = errors.length ? null : getContent(session.condition, session.study);
     const plan = content ? makePlan(session, content) : [];
     const issues = content ? materialIssues(session, content, plan) : [];
 
@@ -145,6 +151,9 @@ export default {
     componentFor(kind) {
       return {
         instruction: 'InstructionPage',
+        break: 'BreakScreen',
+        game: 'GameRound',
+        communication: 'Communication',
         confidence: 'ConfidenceSlider',
         path: 'PathExample',
         judgments: 'PathJudgments',
