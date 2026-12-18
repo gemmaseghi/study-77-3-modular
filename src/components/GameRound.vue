@@ -1,24 +1,24 @@
 <template>
   <Screen>
-    <h2 class="trial-label">ROUND {{ step.round }} of {{ step.total }}</h2>
+    <h2 class="trial-label">ROUND {{ step.round }}</h2>
     <p class="score" aria-live="polite">Total score: <strong>{{ balance.score }}</strong> points</p>
 
     <template v-if="stage === 'rules'">
       <h3>Rules summary</h3>
       <div class="instruction-prose"><div v-for="(text, i) in step.rulesSummary" :key="i" v-html="text"></div></div>
-      <button :disabled="!clockReady || finished" @click="closeHelp">Return to your path</button>
+      <button :disabled="!clockReady || finished" @click="closeHelp">Resume the game round</button>
     </template>
     <template v-else>
       <p v-if="stage === 'select'">Select a path from green to yellow, then submit it.</p>
-      <p v-if="stage === 'test'">Path test: select a path to see the points it would earn. Your main path is saved.</p>
+      <p v-if="stage === 'test'">Path test: select a path to see how many points it would earn.</p>
       <div class="game-layout">
         <button class="help-box" :disabled="!canUseHelp" @click="startTest">
-          <strong>Test a path</strong><span>{{ testCost === 0 ? 'Free token available' : 'Costs 0.5 points' }}</span>
+          <strong>Test a path</strong>
         </button>
         <MazeGrid :image="step.trial.image" :maze="step.trial.maze" :path="displayPath"
           :interactive="editable" @select-cell="selectCell" @ready="imageReady = $event" />
         <button class="help-box" :disabled="!canUseHelp" @click="openRules">
-          <strong>Reread the rules</strong><span>{{ rulesCost === 0 ? 'Free token available' : 'Costs 0.5 points' }}</span>
+          <strong>Reread the rules</strong>
         </button>
       </div>
       <p v-if="notice" class="error" role="alert">{{ notice }}</p>
@@ -26,18 +26,39 @@
         <button :disabled="!displayPath.length || !clockReady" @click="reset">Reset path</button>
         <button v-if="stage === 'select'" :disabled="!imageReady || !clockReady || finished" @click="submit">Submit path</button>
         <template v-else>
-          <button :disabled="!imageReady || !clockReady" @click="testPath">Test this path ({{ testCost === 0 ? 'free' : '−0.5 points' }})</button>
+          <button :disabled="!imageReady || !clockReady" @click="testPath">Test this path</button>
           <button :disabled="!clockReady" @click="cancelTest">Cancel test</button>
         </template>
       </div>
       <div v-if="stage === 'test_feedback'" class="feedback" role="status">
         <h3>This path would earn {{ testResult.points }} {{ testResult.points === 1 ? 'point' : 'points' }}.</h3>
-        <p>These points have not been added to your score. {{ lastHelpCost === 0 ? 'Your free test token was used.' : 'The test cost 0.5 points.' }}</p>
+        <p>These points have not been added to your score.</p>
         <button :disabled="!clockReady" @click="closeHelp">Return to your path</button>
       </div>
-      <div v-if="stage === 'feedback'" class="feedback" role="status">
-        <h3>{{ submission.correct ? 'Correct!' : 'Incorrect!' }} You earned {{ submission.points }} {{ submission.points === 1 ? 'point' : 'points' }}.</h3>
-        <button :disabled="!clockReady || finished" @click="next">Next</button>
+      <div
+        v-if="stage === 'feedback'"
+        class="feedback"
+        role="status"
+      >
+        <h3
+          class="feedback-message"
+          :class="submission.correct
+            ? 'feedback-correct'
+            : 'feedback-incorrect'"
+        >
+          {{ submission.correct ? 'Correct!' : 'Incorrect!' }}
+          You earned {{ submission.points }}
+          {{ submission.points === 1 ? 'point' : 'points' }}.
+        </h3>
+
+        <div>
+          <button
+            :disabled="!clockReady || finished"
+            @click="next"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </template>
     <p v-if="saveError" class="error" role="alert">{{ saveError }}</p>
@@ -60,8 +81,13 @@ export default {
     displayPath() { return ['test', 'test_feedback'].includes(this.stage) ? this.testSelection : this.path; },
     editable() { return ['select', 'test'].includes(this.stage) && !this.finished; },
     canUseHelp() { return this.stage === 'select' && this.imageReady && this.clockReady && !this.finished; },
-    testCost() { return this.balance.testUses === 0 ? 0 : gameRules.helpCost; },
-    rulesCost() { return this.balance.rulesUses === 0 ? 0 : gameRules.helpCost; }
+    testCost() {
+      return gameRules.helpCost;
+    },
+
+    rulesCost() {
+      return gameRules.helpCost;
+    }
   },
   mounted() { this.refreshBalance(); this.roundStarted = performance.now(); },
   methods: {
@@ -110,7 +136,10 @@ export default {
       const cost = type === 'test' ? this.testCost : this.rulesCost;
       const uses = type === 'test' ? this.balance.testUses : this.balance.rulesUses;
       this.record({ trial_type: 'help_use', help_type: type, help_cost: cost,
-        free_token_used: cost === 0, use_number: uses + 1,
+        free_token_used: false,
+        help_is_free: cost === 0,
+        help_policy: 'unlimited_free',
+        use_number: uses + 1,
         score_before: this.balance.score, score_after: this.balance.score - cost,
         round_elapsed_ms: performance.now() - this.roundStarted, ...extra });
       this.lastHelpCost = cost; this.refreshBalance();
@@ -165,15 +194,52 @@ export default {
 .trial-label { display: table; margin: 20px auto; padding: 10px 24px; border: 3px solid #333; border-radius: 6px; }
 .score { font-size: 20px; }
 .game-layout { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(240px, 430px) minmax(130px, 1fr); gap: 20px; align-items: center; }
-.help-box { width: 100%; margin: 0; padding: 22px 12px !important; border: 2px solid #31638a; background: #edf5fb; color: #173a53; border-radius: 8px; line-height: 1.6; }
-.help-box strong, .help-box span { display: block; }
-.help-box span { margin-top: 12px; font-size: 14px; }
-.help-box:hover:enabled { background: #dcebf7; }
+.help-box { width: 100%; margin: 0; padding: 22px 16px !important; border: 3px solid #101011; background: #91e6bf; color: #0b0b0b; border-radius: 8px; line-height: 1.6; }
+.help-box strong {
+  display: block;
+  font-size: 22px;
+}
+
+.help-box span {
+  display: block;
+  margin-top: 12px;
+  font-size: 18px;
+}
+.help-box:hover:enabled { background: #11c272; }
 .round-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; }
 .round-actions button { margin: 12px 0; }
-.feedback { padding: 20px; background: #f0f4f7; border-radius: 8px; }
+
 @media (max-width: 700px) {
   .game-layout { grid-template-columns: 1fr 1fr; gap: 12px; }
   .game-layout .maze-frame { grid-column: 1 / -1; grid-row: 1; }
+}
+
+.feedback {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.feedback-message {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  padding: 14px 22px;
+  border: 2px solid;
+  border-radius: 8px;
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.feedback-correct {
+  background: #d7f3df;
+  border-color: #278044;
+  color: #155b2c;
+}
+
+.feedback-incorrect {
+  background: #fce0e0;
+  border-color: #bd3535;
+  color: #8c2020;
 }
 </style>

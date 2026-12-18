@@ -5,13 +5,15 @@ export const materialIssues = (session, content, plan) => {
   if (content.condition.pages.length !== 3) issues.push('Provide welcome, rules and task instruction pages.');
   if (content.examples.length !== 3) issues.push('Provide three examples.');
   if (session.study === 'initial' && content.forcedChoice.length !== 8) issues.push('Provide eight comparison grids.');
+  if (session.study !== 'initial' && content.gameJudgments.length !== 3) issues.push('Provide three pre-game comparison grids.');
   if (session.study !== 'initial' && content.trials.length !== 8) issues.push('Provide eight game grids.');
   if (new Set(plan.map(s => s.id)).size !== plan.length) issues.push('Step IDs must be unique.');
   content.condition.pages.forEach(p => {
     if (!p.ready || !p.paragraphs.some(t => t.trim())) issues.push(p.id + ': complete the instructions.');
   });
   const pathIds = [];
-  const grids = [...content.examples, ...(session.study === 'initial' ? content.forcedChoice : content.trials)];
+  const judgmentGrids = session.study === 'initial' ? content.forcedChoice : content.gameJudgments;
+  const grids = [...content.examples, ...judgmentGrids, ...(session.study === 'initial' ? [] : content.trials)];
   grids.forEach(grid => {
     if (!grid.ready || !grid.image) issues.push(grid.id + ': match the PNG and matrix, then set ready: true.');
     const m = grid.maze;
@@ -23,7 +25,7 @@ export const materialIssues = (session, content, plan) => {
       colours.filter(c => c === 'green').length !== 1 || colours.filter(c => c === 'yellow').length !== 1) {
       issues.push(grid.id + ': use known colours and exactly one green and one yellow cell.');
     }
-    if (content.forcedChoice.includes(grid)) {
+    if (judgmentGrids.includes(grid)) {
       if (!Array.isArray(grid.paths) || grid.paths.length !== 2) { issues.push(grid.id + ': provide two paths.'); return; }
       grid.paths.forEach(p => {
         pathIds.push(p.id);
@@ -70,7 +72,7 @@ export const validateSubmission = (rows, plan) => {
       if (!step || submitted.has(step.id) || Number(row.round_number) !== step.round || Number(row.score_before) !== score) return false;
       if (row.trial_type === 'help_use') {
         if (!Object.prototype.hasOwnProperty.call(uses, row.help_type)) return false;
-        const cost = uses[row.help_type] === 0 ? 0 : gameRules.helpCost;
+        const cost = gameRules.helpCost;
         if (Number(row.help_cost) !== cost || Number(row.use_number) !== ++uses[row.help_type]) return false;
         if (row.help_type === 'test' && evaluatePath(step.trial.maze, JSON.parse(row.tested_path_json), step.round).points !== Number(row.test_points)) return false;
         score -= cost;

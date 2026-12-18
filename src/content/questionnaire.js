@@ -76,8 +76,12 @@ const makeTrialColourOptions = () =>
     ['orange_only', 'Only orange cells.'],
     ['blue_only', 'Only blue cells.'],
     [
-      'orange_and_blue',
-      'Orange cells and blue cells.'
+      'orange_and_blue_exclusive',
+      'Either orange or blue cells, but not both in the same path.'
+    ],
+    [
+      'orange_and_blue_inclusive',
+      'Orange and blue cells, including both in the same path.'
     ],
     ['dont_know', 'I don’t know.']
   ]);
@@ -112,7 +116,7 @@ export const retrospectiveOptions = choices([
 
   [
     'considered_same_colours',
-    'I thought that orange and blue were both allowed on every round.'
+    'I thought that orange and blue were both allowed on every round, provided that I didn’t mix them.'
   ],
 
   [

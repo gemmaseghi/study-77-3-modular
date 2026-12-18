@@ -1,5 +1,5 @@
 // Objective scoring is independent of the instruction condition.
-export const gameRules = { oddColour: 'orange', evenColour: 'blue', correctPoints: 1, incorrectPoints: 0, helpCost: 0.5 };
+export const gameRules = { oddColour: 'orange', evenColour: 'blue', correctPoints: 1, incorrectPoints: 0, helpCost: 0 };
 export const allowedColour = round => round % 2 === 1 ? gameRules.oddColour : gameRules.evenColour;
 export const colourAt = (maze, cell) =>
   Array.isArray(cell) && cell.length === 2 && cell.every(Number.isInteger) && maze[cell[0]]

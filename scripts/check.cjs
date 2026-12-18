@@ -109,9 +109,47 @@ async function run(condition, study) {
     const cells = content.forcedChoice[0].paths[0].cells;
     cells.push([99,99]); assert(materialIssues(session, content, plan).length); cells.pop();
   } else {
-    const expected=['instruction','instruction','instruction','path','path','path','break'];
-    for (let n=1;n<=8;n++) { expected.push('game','confidence'); if (n===1 && study==='full-communication') expected.push('communication'); }
+    const expected=['instruction','instruction','instruction','path','path','path','break',...Array(3).fill('judgments'),'break'];
+    for (let n=1;n<=8;n++) { expected.push('game','confidence'); if (n===2 && study==='full-communication') expected.push('communication'); }
     expected.push('break','questionnaire'); assert.deepEqual(kinds,expected);
+  }
+  const preGameTypes = [['orange','white'],['orange','blue'],['mixed','blue']];
+  assert.equal(content.gameJudgments.length,3);
+  content.gameJudgments.forEach((grid,i) => {
+    assert.deepEqual(grid.paths.map(p=>p.type),preGameTypes[i]);
+    grid.paths.forEach(p => {
+      const result=evaluatePath(grid.maze,p.cells,i+1);
+      assert(!result.reasons.includes('start_not_green'));
+      assert(!result.reasons.includes('end_not_yellow'));
+      assert(!result.reasons.includes('disconnected'));
+      assert(!result.reasons.includes('invalid_coordinate'));
+      assert.equal(new Set(p.cells.map(cell=>cell.join(','))).size,p.cells.length);
+      if(p.type==='white') {
+        assert(result.reasons.includes('white_cell'));
+        assert.equal(result.colours.filter(c=>c==='white').length,1);
+        assert.deepEqual(result.reasons,['white_cell']);
+      } else {
+        assert(!result.reasons.includes('white_cell'));
+        const internal=new Set(result.colours.filter(c=>!['green','yellow'].includes(c)));
+        assert.deepEqual([...internal].sort(),p.type==='mixed'?['blue','orange']:[p.type]);
+      }
+    });
+  });
+  if(study!=='initial') {
+    assert.equal(plan.filter(s=>s.kind==='judgments').length,3);
+    const firstGame=plan.findIndex(s=>s.kind==='game');
+    assert(plan.filter(s=>s.kind==='judgments').every(s=>plan.indexOf(s)<firstGame));
+    assert.deepEqual(plan.filter(s=>s.kind==='judgments').map(s=>s.round),[1,2,3]);
+    assert.equal(plan[firstGame].round,1);
+    const invalid=content.gameJudgments[0].paths[0].cells;
+    invalid.push([99,99]);assert(materialIssues(session,content,plan).length);invalid.pop();
+    const missing=content.gameJudgments.pop();
+    assert(materialIssues(session,content,plan).some(s=>s.includes('three pre-game')));
+    content.gameJudgments.push(missing);
+    const taskPage=content.condition.pages.find(p=>p.id==='task_instructions');
+    assert.equal(taskPage.paragraphs.filter(p=>p.includes('two pre-selected paths')).length,1);
+    const again=getContent(condition,study).condition.pages.find(p=>p.id==='task_instructions');
+    assert.equal(again.paragraphs.filter(p=>p.includes('two pre-selected paths')).length,1);
   }
   // Every game grid must support both mappings. White and disconnected paths never earn points.
   for (const [i,g] of content.trials.entries()) {
@@ -185,19 +223,27 @@ async function run(condition, study) {
         vm.testSelection=right;vm.testPath();vm.testPath();assert.equal(vm.balance.testUses,1);assert.equal(vm.balance.score,0);assert.equal(vm.stage,'test_feedback');
         await tick();vm.closeHelp();await tick();assert.equal(vm.path.length,1);
         vm.startTest();await tick();vm.testSelection=wrong;vm.testPath();await tick();
-        assert.equal(vm.testResult.points,0);assert.equal(vm.balance.score,-0.5);vm.closeHelp();await tick();
-        vm.openRules();vm.openRules();await tick();assert.equal(vm.balance.rulesUses,1);assert.equal(vm.balance.score,-0.5);
+        assert.equal(vm.testResult.points,0);assert.equal(vm.balance.score,0);vm.closeHelp();await tick();
+        vm.openRules();vm.openRules();await tick();assert.equal(vm.balance.rulesUses,1);assert.equal(vm.balance.score,0);
         assert.deepEqual(step.rulesSummary,content.rulesSummary);vm.closeHelp();await tick();
-        vm.openRules();await tick();assert.equal(vm.balance.score,-1);vm.closeHelp();await tick();
+        vm.openRules();await tick();assert.equal(vm.balance.score,0);vm.closeHelp();await tick();
       } else if(step.round===2) {
-        assert.equal(vm.testCost,0.5);assert.equal(vm.rulesCost,0.5);
-        vm.startTest();await tick();vm.testSelection=right;vm.testPath();await tick();assert.equal(vm.balance.score,-1.5);vm.closeHelp();await tick();
+        assert.equal(vm.testCost,0);assert.equal(vm.rulesCost,0);
+        vm.startTest();await tick();vm.testSelection=right;vm.testPath();await tick();assert.equal(vm.balance.score,0);vm.closeHelp();await tick();
       }
       vm.reset();(step.round===1?wrong:right).forEach(cell=>vm.selectCell(cell));
       vm.submit();vm.submit();assert.equal(vm.stage,'feedback');await tick();vm.next();vm.next();
     }
     if(step.kind==='communication') {
+      assert.equal(step.round,2);
+      assert.equal(vm.messageOpened,false);
+      assert.equal(vm.timingPhase,'communication_notification');
       vm.send();assert.equal(screens,before);vm.reply='My reply\nwith a second line.';
+      vm.send();assert.equal(screens,before);
+      vm.readMessage();vm.readMessage();await tick();
+      assert.equal(vm.messageOpened,true);
+      assert.equal(vm.timingPhase,'communication_reading_reply');
+      assert.equal(rows.filter(r=>r.trial_type==='communication_opened').length,1);
       let prevented=false;vm.preventInsertion({inputType:'insertFromDrop',preventDefault(){prevented=true;}});assert(prevented);vm.send();vm.send();
     }
     if(step.kind==='questionnaire') {
@@ -219,8 +265,10 @@ async function run(condition, study) {
   assert(validateSubmission(rows,plan),study+' '+condition+' validates');
   assert(!validateSubmission(rows.filter(r=>r.trial_type!=='questionnaire'),plan));
   if(study!=='initial') {
+    assert(!validateSubmission(rows.filter(r=>r.trial_type!=='path_judgments'),plan));
+    assert.equal(rows.filter(r=>r.trial_type==='path_judgments').length,3);
     assert.equal(rows.filter(r=>r.trial_type==='game_submission').length,8);
-    assert.equal(rows.findLast(r=>r.trial_type==='game_round').total_score,5.5);
+    assert.equal(rows.findLast(r=>r.trial_type==='game_round').total_score,7);
     const tampered=JSON.parse(JSON.stringify(rows));tampered.find(r=>r.trial_type==='help_use').help_cost=99;
     assert(!validateSubmission(tampered,plan));
   }

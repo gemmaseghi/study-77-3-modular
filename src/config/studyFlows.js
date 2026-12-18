@@ -1,4 +1,5 @@
 import { shuffle } from '../utils/randomize';
+import { gameJudgmentsIntroduction } from '../content/gameJudgments';
 import { movementOptions, retrospectiveOptions, judgmentOptions } from '../content/questionnaire';
 import { breaks, representationConfidenceEnabled, communication } from '../content/settings';
 
@@ -25,15 +26,20 @@ export const makePlan = (session, content) => {
       steps.push({ kind: 'confidence', id: 'confidence_final', occasion: 'before_questionnaire' });
     }
   } else {
+    addBreak('break_before_game_judgments', gameJudgmentsIntroduction);
+    content.gameJudgments.forEach((grid, i) => steps.push({
+      kind: 'judgments', id: grid.id, grid, round: i + 1,
+      paths: shuffle(grid.paths).map(path => ({ ...path, options: shuffle(judgmentOptions) }))
+    }));
     addBreak('break_before_game', breaks.beforeGame);
     content.trials.forEach((trial, i) => {
       steps.push({ kind: 'game', id: trial.id, trial, round: i + 1,
         total: content.trials.length, rulesSummary: content.rulesSummary });
       steps.push({ kind: 'confidence', id: 'confidence_round_' + (i + 1),
         occasion: 'after_round', round: i + 1 });
-      if (i === 0 && session.study === 'full-communication') {
-        steps.push({ kind: 'communication', id: 'communication_after_round_1',
-          round: 1, message: communication });
+      if (i === 1 && session.study === 'full-communication') {
+        steps.push({ kind: 'communication', id: 'communication_after_round_2',
+          round: 2, message: communication });
       }
     });
     addBreak('break_after_game', breaks.afterGame);
