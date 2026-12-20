@@ -5,7 +5,7 @@ export const contentRevision = 'parity-three-studies-v2';
 // Add your photo to public/images/instructions/, then set image below.
 export const recipient = {
   name: 'Alice',
-  image: '/images/instructions/alice_picture.png',
+  image: 'images/instructions/alice_picture.png',
   imageAlt: 'Alice, the person you will explain the game to'
 };
 
@@ -87,7 +87,7 @@ export const makeConditionPages = (additionalRules, game = false) => [
   makeWelcomePage(game),
   { id: 'instructions_rules', ready: true, title: 'Rules of the game',
     paragraphs: makeInstructionParagraphs(additionalRules),
-    image: '/images/instructions/example_instructions.png',
+    image: 'images/instructions/example_instructions.png',
     imageAlt: 'Examples of numbered rounds', imageCaption: 'Example of two rounds.' },
   { id: 'task_instructions', ready: true, title: 'What you will do',
     paragraphs: game ? gameTaskInstructions : taskInstructions, image: '', imageAlt: '' }
