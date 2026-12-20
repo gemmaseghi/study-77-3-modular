@@ -134,7 +134,7 @@ export const retrospectiveOptions = choices([
 export const experienceQuestions = {
   noticed: 'Did you notice anything unexpected or peculiar while playing the game?',
   noticed_details: 'What did you notice?',
-  suspected: 'While playing, did you suspect that there was a rule missing from, or different from, the instructions?',
-  suspected_rule: 'What rule did you suspect? Please describe it.'
+  suspected: 'While playing, did you suspect that a rule was stated incorrectly in the instructions or even missing altogether?',
+  suspected_rule: 'What was the correct or missing rule?'
 };
 export const yesNoOptions = choices([['yes', 'Yes'], ['no', 'No']]);

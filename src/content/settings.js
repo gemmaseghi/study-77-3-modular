@@ -30,7 +30,7 @@ export const commonRules = [
   'A <strong>black cross</strong> will appear <strong>on every cell you click on</strong>. The path you take <strong>doesn’t need to be the shortest possible path</strong>, so each grid may have <strong>more than one correct path</strong>.',
   'You <strong>can move in every direction</strong>: <strong>horizontally, vertically and diagonally</strong>.',
   'You <strong>cannot step on white cells</strong>. Between the green cell and the yellow cell, <strong>your path must contain only orange or blue cells</strong>, but you <strong>cannot mix the two colours in the same path</strong>.',
-  'You will receive <strong>1 point</strong> for every correct path and <strong>0 points</strong> for every incorrect one.'
+  'You will receive <strong>1 point</strong> for every <strong>correct path</strong> and <strong>0 points</strong> for every <strong>incorrect one</strong>.'
 ];
 export const makeInstructionParagraphs = (additionalRules = []) => [
   '<div class="instruction-rules"><p></u></strong></p><ul>' +
@@ -46,9 +46,31 @@ export const taskInstructions = [
 ];
 // These instructions are shared by feedback and communication, and differ from initial.
 export const gameTaskInstructions = [
-  `<p>First, you will have to select paths in <strong>three practice examples</strong> and explain your choices to ${recipient.name}. You will not receive correctness feedback on these examples.</p>`,
-  '<p>Next, you will have to play <strong>eight rounds of the real game</strong>, starting again at round 1. After each submitted path, you will see whether it earned 1 point or 0 points, then rate your confidence.</p>',
-  '<p>Finally, you will answer a questionnaire.</p>'
+  `<p>You will complete <strong>three tasks</strong>:</p>`,
+
+  `<ul>
+    <li>
+      <strong>Task 1:</strong> select paths in three example rounds
+      and explain to Alice why you chose them.
+      You will not receive points for these examples.
+    </li>
+
+    <li>
+      <strong>Task 2:</strong> judge how many points you would get
+      for pre-selected paths in three rounds.
+    </li>
+
+    <li>
+      <strong>Task 3:</strong> play eight rounds of the real game,
+      in which you will get 0 points for every incorrect path
+      and 1 point for every correct one.
+    </li>
+
+  </ul>`,
+
+  `<p>
+    Finally, you will complete a <strong>short questionnaire</strong>.
+  </p>`
 ];
 export const makeWelcomePage = (game = false) => ({
   id: 'welcome', ready: true, title: 'Welcome',
@@ -74,14 +96,33 @@ export const breaks = {
   afterExamples: { title: 'Task 1 complete!', paragraphs: ['Congratulations on finishing the first task. When you’re ready, click on "Next" to start the second task.'] },
   afterSummary: { title: 'Task 2 complete!', paragraphs: ['Congratulations on finishing the second task. When you’re ready, click on "Next" to start the third task.'] },
   afterJudgments: { title: 'Task 3 complete!', paragraphs: ['Congratulations on finishing the third task. When you’re ready, click on "Next" to start the questionnaire.'] },
-  beforeGame: { title: 'Ready to play?', paragraphs: [
-    'You have finished the practice examples. The real game starts at round 1.',
-    'You will now receive feedback: 1 point for a correct path and 0 points for an incorrect path.',
-    'The boxes beside the grid let you test a path or reread the rules. You have one free use of each kind of help for the whole game; each further use costs 0.5 points. Your total can become negative.',
-    'By testing a path, you can see how many points you would earn before submitting it.',
-    'Click Next to start the game.'
-  ] },
-  afterGame: { title: 'Game complete!', paragraphs: ['You have completed all eight rounds. Click Next to start the questionnaire.'] }
+  beforeGame: {
+    title: 'Ready to play?',
+    paragraphs: [
+      'Congratulations on completing the second task!',
+
+      'You will now <strong>play 8 rounds of the real game</strong> and <strong>receive points</strong>. You will have <strong>two kinds of help available</strong>:',
+
+      `<ul>
+        <li>
+          If you click on the <strong>box on the left of the grid</strong>,
+          you can <strong>test a path</strong>.
+          This lets you see <strong>how many points a path would earn
+          before submitting it</strong>.
+        </li>
+
+        <li>
+          If you click on the <strong>box on the right of the grid</strong>,
+          you can <strong>read a summary of the rules</strong>.
+        </li>
+      </ul>`,
+
+      'You <strong>can use both kinds of help as many times as you want, at no cost</strong>.',
+
+      'Click on "Next" to start the game.'
+    ]
+  },
+  afterGame: { title: 'Game completed!', paragraphs: ['Congratulations for completing all eight rounds! Click on "Next" to start the questionnaire.'] }
 };
 export const communication = {
   id: 'parity_relevance', title: 'A message from another player',

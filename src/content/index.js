@@ -1,6 +1,7 @@
 import condition1 from './conditions/condition1';
 import condition2 from './conditions/condition2';
 import condition3 from './conditions/condition3';
+import { makeRulesSummary } from './rulesSummary';
 import examples from './examples';
 import forcedChoice from './forcedChoice';
 import trials from './trials';
@@ -22,7 +23,7 @@ export const getContent = (id, study = 'initial') => {
   }
   return {
     condition: { ...condition, pages },
-    rulesSummary: makeInstructionParagraphs(rules),
+    rulesSummary: makeRulesSummary(id),
     examples, forcedChoice, trials, gameJudgments
   };
 };

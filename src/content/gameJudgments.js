@@ -2,18 +2,12 @@
 // Coordinates are zero-based [row, column]. These images are separate from
 // both the representation judgments and the eight scored game grids.
 export const gameJudgmentInstructions =
-  '<p>After the three examples, judge <strong>two pre-selected paths in each of three rounds</strong>. ' +
-  'For each path, select 0 points, 1 point, or “I don’t know”. ' +
-  'You will not receive correctness feedback for these judgments, and they will not affect your score. ' +
-  'The judgments start at round 1; the scored game then starts again at round 1.</p>';
+  ' ';
 
 export const gameJudgmentsIntroduction = {
-  title: 'Examples complete!',
+  title: 'First task completed!',
   paragraphs: [
-    'You have finished the three examples. Next, you will judge two possible paths for each of three rounds.',
-    'Judge each path independently and select 0 points, 1 point, or “I don’t know”. You will not receive correctness feedback, and these judgments will not affect your score.',
-    'This task starts at round 1. After these judgments, the scored game will start again at round 1.',
-    'Click Next to start the path judgments.'
+    'Congratulations on finishing the first task. When you’re ready, click on "Next" to start the second task.',
   ]
 };
 
