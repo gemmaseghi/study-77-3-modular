@@ -8,7 +8,7 @@ export default {
     session.preview || !collectionEnabled
       ? null
       : 'wss://magpie-cogsciprag.fly.dev/socket',
-  completionUrl: 'https://app.prolific.com/submissions/complete?cc=CMIC5MD0',
+  completionUrl: 'https://app.prolific.com/submissions/complete?cc=CP20QS24',
   contactEmail: 'gemma.seghi@uni-tuebingen.de',
   mode: session.preview || !collectionEnabled ? 'debug' : session.mode,
   language: 'en'
