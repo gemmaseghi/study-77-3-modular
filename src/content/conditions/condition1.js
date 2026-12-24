@@ -16,7 +16,7 @@ export const conditionSpecificRules = [
     </li>
   </ul>
 
-    <p><strong>Only one of these two options</strong> will <strong>allow you to gain points</strong>, while <strong>if you follow the other you will get 0 points</strong>. <strong>You don't know whether the true rule is Option 1 or Option 2</strong>. <strong>You will need to discover it</strong> as you play the game!</p>`
+    <p><strong>You don't know whether the true rule is Option 1 or Option 2</strong>. <strong>Only one of them</strong> will <strong>allow you to gain points</strong>, while <strong>if you follow the other one you will get 0 points</strong>. <strong>You will need to discover which one is the true rule</strong> as you play the game!</p>`
 ];
 
 // Shared by the feedback and communication studies; edit independently of the
