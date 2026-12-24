@@ -1,9 +1,22 @@
 import { makeConditionPages } from '../settings';
 
 export const conditionSpecificRules = [
-  `<strong>There is a hidden rule</strong>: 
-  <strong>the colour you can step on (blue or orange) depends on the round number</strong>, but <strong>we will omit how</strong>. 
-  Whoever plays the game <strong>will have to discover the hidden rule in order to gain points</strong>.`,
+  `<p>There is <strong>another rule</strong> that <strong>specifies which color you can step on (blue or orange), based on the round number</strong>. The rule is one of these two:</p>
+
+  <ul>
+    <li>
+      <strong>Option 1:</strong> only <strong>blue</strong> on
+      <strong>odd-numbered rounds</strong> and only
+      <strong>orange</strong> on <strong>even-numbered rounds</strong>.
+    </li>
+    <li>
+      <strong>Option 2:</strong> only <strong>orange</strong> on
+      <strong>odd-numbered rounds</strong> and only
+      <strong>blue</strong> on <strong>even-numbered rounds</strong>.
+    </li>
+  </ul>
+
+    <p><strong>You don't know whether the underlying rule is Option 1 or Option 2</strong>. You will need to discover it as you play the game, because <strong>if you use the wrong rule, you will not gain points!</strong></p>`
 ];
 
 // Shared by the feedback and communication studies; edit independently of the

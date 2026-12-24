@@ -4,7 +4,7 @@ const choices = (pairs) =>
 export const judgmentOptions = choices([
   ['correct', '1 point'],
   ['incorrect', '0 points'],
-  ['dont_know', 'I don’t know']
+  ['dont_know', 'either 1 or 0 points']
 ]);
 
 export const colourOptions = choices([

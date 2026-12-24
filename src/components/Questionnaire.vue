@@ -10,22 +10,52 @@
     >
       <template v-if="isGame && pageIndex === 0">
         <div class="question-block">
-          <label for="noticed">{{ config.experienceQuestions.noticed }}</label>
-          <AnswerSelect id="noticed" v-model="answers.noticed" :options="config.yesNoOptions" />
+          <label for="rules-summary-after-game">
+            {{ afterGameSummaryPrompt }}
+          </label>
+
+          <textarea
+            id="rules-summary-after-game"
+            v-model="answers.rule_summary_after_game"
+            rows="8"
+            :disabled="finished"
+            @paste.prevent
+            @drop.prevent
+            @beforeinput="preventInsertion"
+          ></textarea>
         </div>
-        <div v-if="answers.noticed === 'yes'" class="question-block">
-          <label for="noticed-details">{{ config.experienceQuestions.noticed_details }}</label>
-          <textarea id="noticed-details" v-model="answers.noticed_details" rows="4"
-            @paste.prevent @drop.prevent @beforeinput="preventInsertion"></textarea>
-        </div>
+      </template>
+
+      <template v-else-if="isGame && pageIndex === 1">
         <div class="question-block">
-          <label for="suspected">{{ config.experienceQuestions.suspected }}</label>
-          <AnswerSelect id="suspected" v-model="answers.suspected" :options="config.yesNoOptions" />
+          <label for="suspected">
+            {{ config.experienceQuestions.suspected }}
+          </label>
+
+          <AnswerSelect
+            id="suspected"
+            v-model="answers.suspected"
+            :options="config.yesNoOptions"
+          />
         </div>
-        <div v-if="answers.suspected === 'yes'" class="question-block">
-          <label for="suspected-rule">{{ config.experienceQuestions.suspected_rule }}</label>
-          <textarea id="suspected-rule" v-model="answers.suspected_rule" rows="4"
-            @paste.prevent @drop.prevent @beforeinput="preventInsertion"></textarea>
+
+        <div
+          v-if="answers.suspected === 'yes'"
+          class="question-block"
+        >
+          <label for="suspected-rule">
+            {{ config.experienceQuestions.suspected_rule }}
+          </label>
+
+          <textarea
+            id="suspected-rule"
+            v-model="answers.suspected_rule"
+            rows="4"
+            :disabled="finished"
+            @paste.prevent
+            @drop.prevent
+            @beforeinput="preventInsertion"
+          ></textarea>
         </div>
       </template>
       <template v-else-if="pageIndex === basicPageIndex">
@@ -131,6 +161,7 @@
 import stepMixin from '../stepMixin';
 import AnswerSelect from './AnswerSelect.vue';
 import * as config from '../content/questionnaire';
+import { afterGameSummaryPrompt } from '../content/settings';
 
 // Shuffle a copy without changing the source configuration.
 const shuffleOptions = (options) => {
@@ -160,6 +191,7 @@ export default {
   data() {
     return {
       config,
+      afterGameSummaryPrompt,
       pageIndex: 0,
       savedPages: [],
 
@@ -178,15 +210,25 @@ export default {
         odd_trial_cells: '',
         even_trial_cells: '',
         retrospective: '',
-        ...(this.step.variant === 'game' ? { noticed: '', noticed_details: '', suspected: '', suspected_rule: '' } : {})
+        ...(this.step.variant === 'game'
+          ? {
+              rule_summary_after_game: '',
+              suspected: '',
+              suspected_rule: ''
+            }
+          : {})
       }
     };
   },
 
   computed: {
     isGame() { return this.step.variant === 'game'; },
-    pageCount() { return this.isGame ? 3 : 2; },
-    basicPageIndex() { return this.isGame ? 1 : 0; },
+    pageCount() {
+      return this.isGame ? 4 : 2;
+    },
+    basicPageIndex() {
+      return this.isGame ? 2 : 0;
+    },
     basicItems() {
       // Preserve the movement option order already assigned
       // to this participant by the experiment configuration.
@@ -207,8 +249,17 @@ export default {
     },
 
     timingPhase() {
-      if (this.isGame && this.pageIndex === 0) return 'questionnaire_experience';
-      return this.pageIndex === this.basicPageIndex ? 'questionnaire_basic' : 'questionnaire_parity';
+      if (this.isGame && this.pageIndex === 0) {
+        return 'questionnaire_rules_summary';
+      }
+
+      if (this.isGame && this.pageIndex === 1) {
+        return 'questionnaire_suspicion';
+      }
+
+      return this.pageIndex === this.basicPageIndex
+        ? 'questionnaire_basic'
+        : 'questionnaire_parity';
     },
 
     parityAnswered() {
@@ -218,32 +269,71 @@ export default {
     },
 
     canContinue() {
+      // Feedback/communication: post-game rules summary.
       if (this.isGame && this.pageIndex === 0) {
-        return validAnswer(this.answers.noticed, config.yesNoOptions) &&
-          validAnswer(this.answers.suspected, config.yesNoOptions) &&
-          (this.answers.noticed !== 'yes' || !!this.answers.noticed_details.trim()) &&
-          (this.answers.suspected !== 'yes' || !!this.answers.suspected_rule.trim());
+        return !!this.answers.rule_summary_after_game.trim();
       }
-      if (this.pageIndex === this.basicPageIndex) {
-        return this.basicItems.every((item) =>
-          validAnswer(this.answers[item.id], item.options)
+
+      // Feedback/communication: missing or incorrect rule.
+      if (this.isGame && this.pageIndex === 1) {
+        return (
+          validAnswer(
+            this.answers.suspected,
+            config.yesNoOptions
+          ) &&
+          (
+            this.answers.suspected !== 'yes' ||
+            !!this.answers.suspected_rule.trim()
+          )
         );
       }
 
+      // Basic rules:
+      // page 0 in representation, page 2 in the game studies.
+      if (this.pageIndex === this.basicPageIndex) {
+        return this.basicItems.every((item) =>
+          validAnswer(
+            this.answers[item.id],
+            item.options
+          )
+        );
+      }
+
+      // Final page: odd/even questions.
+      // Only representation also requires the retrospective answer.
       return (
         this.parityAnswered &&
-        (this.isGame || validAnswer(
-          this.answers.retrospective,
-          this.step.retrospectiveOptions
-        ))
+        (
+          this.isGame ||
+          validAnswer(
+            this.answers.retrospective,
+            this.step.retrospectiveOptions
+          )
+        )
       );
     },
 
     questionnaireItems() {
       return [
-        ...(this.isGame ? Object.entries(config.experienceQuestions).map(([id, prompt]) => ({
-          id, prompt, options: ['noticed', 'suspected'].includes(id) ? config.yesNoOptions : []
-        })) : []),
+        ...(this.isGame
+          ? [
+              {
+                id: 'rule_summary_after_game',
+                prompt: afterGameSummaryPrompt,
+                options: []
+              },
+              {
+                id: 'suspected',
+                prompt: config.experienceQuestions.suspected,
+                options: config.yesNoOptions
+              },
+              {
+                id: 'suspected_rule',
+                prompt: config.experienceQuestions.suspected_rule,
+                options: []
+              }
+            ]
+          : []),
         ...this.basicItems,
         ...this.parityItems,
         ...(this.isGame ? [] : [{
@@ -267,8 +357,10 @@ export default {
       const answers = { ...this.answers };
       if (this.isGame) {
         delete answers.retrospective;
-        if (answers.noticed !== 'yes') answers.noticed_details = '';
-        if (answers.suspected !== 'yes') answers.suspected_rule = '';
+
+        if (answers.suspected !== 'yes') {
+          answers.suspected_rule = '';
+        }
       }
       return {
         ...answers,

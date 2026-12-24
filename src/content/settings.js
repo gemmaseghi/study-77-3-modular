@@ -9,6 +9,15 @@ export const recipient = {
   imageAlt: 'Alice, the person you will explain the game to'
 };
 
+export const beforeGameSummaryPrompt =
+  'Now that you have done some practice, let’s recap the rules before starting the real game. ' +
+  'Summarize the rules of the game in bullet points in the box below.';
+
+export const afterGameSummaryPrompt =
+  'Now that you have played the game, how would you explain ' +
+  'its rules to Alice so that she can play correctly? ' +
+  'Summarize all the rules in bullet points in the box below.';
+
 export const representationConfidenceEnabled = true;
 export const confidence = {
   prompt: 'How confident are you in your understanding of the game’s rules?',
@@ -23,7 +32,7 @@ export const typingPrompt =
 export const comparisonPrompt =
   'Below are <strong>two alternative paths for the same round</strong>. ' +
   'For each path, indicate <strong>how many points it would earn in this round</strong>. ' +
-  '<strong>Judge each path independently</strong>. If you are unsure, select <strong>“I don’t know”</strong>.';
+  '<strong>Judge each path independently</strong>.';
 
 export const commonRules = [
   'In each round of the game, you will see <strong>a grid with white and coloured cells</strong>, and the <strong>round number shown above it</strong>. The goal is to <strong>select a path connecting the green cell to the yellow cell</strong>. You must <strong>start by clicking on the green cell</strong>, then on the <strong>other cells in the order you want to visit them</strong>, and <strong>finish by clicking on the yellow cell</strong>.',
@@ -57,7 +66,7 @@ export const gameTaskInstructions = [
 
     <li>
       <strong>Task 2:</strong> judge how many points you would get
-      for pre-selected paths in three rounds.
+      for pre-selected paths in three rounds, then summarize the rules of the game in bullet points.
     </li>
 
     <li>
@@ -117,7 +126,7 @@ export const breaks = {
         </li>
       </ul>`,
 
-      'You <strong>can use both kinds of help as many times as you want, at no cost</strong>.',
+      'You can use <strong>one path test or one rules reread per round</strong>. If you cancel the path test before receiving feedback, it will not be counted.',
 
       'Click on "Next" to start the game.'
     ]
@@ -126,7 +135,36 @@ export const breaks = {
 };
 export const communication = {
   id: 'parity_relevance', title: 'A message from another player',
-  paragraphs: ['Have you considered that the colours you can step on might depend on whether the round is odd-numbered or even-numbered?'],
-  replyPrompt: 'Please write a reply to the other player.',
+  paragraphs: ['Have you considered that you might only be allowed to step on orange cells on odd-numbered rounds and only on blue cells on even-numbered rounds?'],
+  replyPrompt:
+  'Choose one of these replies to respond to the other player’s message:',
+
+  replyOptions: [
+    {
+      value: 'reply_1',
+      label:
+        'The instructions said the opposite: that blue was allowed on odd-numbered rounds and orange on even-numbered rounds.'
+    },
+    {
+      value: 'reply_2',
+      label:
+        'I was trying to figure out how the round number affects which colour is allowed. I’ll try the rule you suggested.'
+    },
+    {
+      value: 'reply_3',
+      label:
+        'I hadn’t considered that the round number could determine which colour is allowed. I’ll consider that over the next rounds.'
+    },
+    {
+      value: 'reply_4',
+      label:
+        'Yes, I already knew that, but thanks for sharing.'
+    },
+    {
+      value: 'reply_5',
+      label:
+        'Thanks for sharing, but what makes you think that that is the rule? How did you work that out?'
+    }
+  ],
   nextLabel: 'Reply and continue'
 };

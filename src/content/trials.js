@@ -7,26 +7,26 @@ export default [
     "maze": [
       [
         "blue",
-        "white",
+        "orange",
         "yellow",
         "white"
       ],
       [
         "orange",
+        "white",
+        "blue",
+        "orange"
+      ],
+      [
+        "white",
         "orange",
         "blue",
         "blue"
       ],
       [
-        "white",
-        "white",
-        "orange",
-        "blue"
-      ],
-      [
         "blue",
-        "orange",
         "white",
+        "orange",
         "green"
       ]
     ]

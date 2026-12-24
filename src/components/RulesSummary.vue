@@ -41,7 +41,7 @@ export default {
   data() {
     return {
       summary: '',
-      prompt: summaryPrompt,
+      prompt: this.step.prompt || summaryPrompt,
       typingPrompt
     };
   },
@@ -57,6 +57,7 @@ export default {
       if (this.summary.trim()) {
         this.finish({
           trial_type: 'rules_summary',
+          summary_occasion: this.step.occasion || 'representation',
           rule_summary: this.summary.trim(),
           summary_prompt: this.prompt
         });

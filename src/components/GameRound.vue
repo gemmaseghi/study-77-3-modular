@@ -14,11 +14,25 @@
       <div class="game-layout">
         <button class="help-box" :disabled="!canUseHelp" @click="startTest">
           <strong>Test a path</strong>
+          <span>
+            {{
+              helpUsedThisRound
+                ? 'Help already used this round'
+                : ''
+            }}
+          </span>
         </button>
         <MazeGrid :image="step.trial.image" :maze="step.trial.maze" :path="displayPath"
           :interactive="editable" @select-cell="selectCell" @ready="imageReady = $event" />
         <button class="help-box" :disabled="!canUseHelp" @click="openRules">
           <strong>Reread the rules</strong>
+          <span>
+            {{
+              helpUsedThisRound
+                ? 'Help already used this round'
+                : ''
+            }}
+          </span>
         </button>
       </div>
       <p v-if="notice" class="error" role="alert">{{ notice }}</p>
@@ -32,8 +46,11 @@
       </div>
       <div v-if="stage === 'test_feedback'" class="feedback" role="status">
         <h3>This path would earn {{ testResult.points }} {{ testResult.points === 1 ? 'point' : 'points' }}.</h3>
-        <p>These points have not been added to your score.</p>
-        <button :disabled="!clockReady" @click="closeHelp">Return to your path</button>
+        <p>
+          These points have not been added to your score.
+          You have used your help allowance for this round.
+        </p>
+        <button :disabled="!clockReady" @click="closeHelp">Go back to select and submit your final answer</button>
       </div>
       <div
         v-if="stage === 'feedback'"
@@ -73,14 +90,22 @@ export default {
   name: 'GameRound', components: { MazeGrid }, mixins: [stepMixin],
   data() {
     return { stage: 'select', imageReady: false, path: [], testSelection: [], notice: '',
-      testResult: null, submission: null, lastHelpCost: 0,
+      testResult: null, submission: null, helpUsedThisRound: false, lastHelpCost: 0,
       balance: { score: 0, testUses: 0, rulesUses: 0 }, actions: [] };
   },
   computed: {
     timingPhase() { return this.imageReady ? 'game_' + this.stage : 'image_loading'; },
     displayPath() { return ['test', 'test_feedback'].includes(this.stage) ? this.testSelection : this.path; },
     editable() { return ['select', 'test'].includes(this.stage) && !this.finished; },
-    canUseHelp() { return this.stage === 'select' && this.imageReady && this.clockReady && !this.finished; },
+    canUseHelp() {
+      return (
+        this.stage === 'select' &&
+        this.imageReady &&
+        this.clockReady &&
+        !this.finished &&
+        !this.helpUsedThisRound
+      );
+    },
     testCost() {
       return gameRules.helpCost;
     },
@@ -91,7 +116,17 @@ export default {
   },
   mounted() { this.refreshBalance(); this.roundStarted = performance.now(); },
   methods: {
-    refreshBalance() { this.balance = ledger(this.$magpie.getAllData()); },
+    refreshBalance() {
+      const rows = this.$magpie.getAllData();
+
+      this.balance = ledger(rows);
+
+      this.helpUsedThisRound = rows.some(
+        row =>
+          row.trial_type === 'help_use' &&
+          row.step_id === this.step.id
+      );
+    },
     event(event, extra = {}) {
       const action = { event, mode: this.stage, round_elapsed_ms: performance.now() - this.roundStarted, ...extra };
       this.actions.push(action);
@@ -133,20 +168,60 @@ export default {
       this.notice = ''; this.stage = 'select';
     },
     chargeHelp(type, extra = {}) {
-      const cost = type === 'test' ? this.testCost : this.rulesCost;
-      const uses = type === 'test' ? this.balance.testUses : this.balance.rulesUses;
-      this.record({ trial_type: 'help_use', help_type: type, help_cost: cost,
+      if (this.helpUsedThisRound) {
+        throw new Error(
+          'Help has already been used in this round.'
+        );
+      }
+
+      const cost =
+        type === 'test' ? this.testCost : this.rulesCost;
+
+      const uses =
+        type === 'test'
+          ? this.balance.testUses
+          : this.balance.rulesUses;
+
+      this.record({
+        trial_type: 'help_use',
+        help_type: type,
+        help_cost: cost,
+
         free_token_used: false,
         help_is_free: cost === 0,
-        help_policy: 'unlimited_free',
+        help_policy: 'once_per_round_free',
+
         use_number: uses + 1,
-        score_before: this.balance.score, score_after: this.balance.score - cost,
-        round_elapsed_ms: performance.now() - this.roundStarted, ...extra });
-      this.lastHelpCost = cost; this.refreshBalance();
+
+        score_before: this.balance.score,
+        score_after: this.balance.score - cost,
+
+        round_elapsed_ms:
+          performance.now() - this.roundStarted,
+
+        ...extra
+      });
+
+      this.lastHelpCost = cost;
+      this.helpUsedThisRound = true;
+      this.refreshBalance();
     },
     testPath() {
-      if (this.stage !== 'test' || !this.clockReady || !this.imageReady || !this.endpointsValid(this.testSelection)) return;
-      const result = evaluatePath(this.step.trial.maze, this.testSelection, this.step.round);
+      if (
+        this.helpUsedThisRound ||
+        this.finished ||
+        this.stage !== 'test' ||
+        !this.clockReady ||
+        !this.imageReady ||
+        !this.endpointsValid(this.testSelection)
+      ) {
+        return;
+      }
+      const result = evaluatePath(
+        this.step.trial.maze,
+        this.testSelection,
+        this.step.round
+      );
       try {
         this.chargeHelp('test', { tested_path_json: JSON.stringify(this.testSelection),
           tested_colours_json: JSON.stringify(result.colours), test_points: result.points,
