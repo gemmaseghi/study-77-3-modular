@@ -79,7 +79,13 @@ export default {
   },
 
   mounted() {
-    if (!['before_questionnaire', 'after_round'].includes(this.step.occasion)) {
+    if (
+      ![
+        'before_questionnaire',
+        'after_rules_summary',
+        'after_round'
+      ].includes(this.step.occasion)
+    ) {
       return;
     }
 

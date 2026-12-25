@@ -284,12 +284,17 @@ async function run(condition, study) {
       'instruction',
       'instruction',
       'instruction',
+      'confidence', // After instructions.
+
       'path',
       'path',
       'path',
+
       'break',
       ...Array(3).fill('judgments'),
+
       'summary',
+      'confidence', // After the first rules summary.
       'break'
     ];
 

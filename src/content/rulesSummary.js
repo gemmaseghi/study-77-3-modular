@@ -13,24 +13,24 @@ export const makeRulesSummary = (conditionId) => {
     '1': [
     `There is <strong>another rule</strong> that
     <strong>specifies which color you can step on (blue or orange),
-    based on the round number</strong>.
+    based on whether the round number is odd or even</strong>.
     The rule is one of these two:
 
     <ul style="text-align: justify; margin: 16px 0; padding-left: 32px;">
         <li style="margin-bottom: 12px;">
         <strong>Option 1:</strong>
         <strong>only blue</strong> on
-        <strong>odd-numbered rounds</strong> and
+        <strong>odd rounds</strong> and
         <strong>only orange</strong> on
-        <strong>even-numbered rounds</strong>.
+        <strong>even rounds</strong>.
         </li>
 
         <li>
-        <strong>Option 2:</strong>
+        <strong>Option 2 (the opposite):</strong>
         <strong>only orange</strong> on
-        <strong>odd-numbered rounds</strong> and
+        <strong>odd rounds</strong> and
         <strong>only blue</strong> on
-        <strong>even-numbered rounds</strong>.
+        <strong>even rounds</strong>.
         </li>
     </ul>
 
@@ -43,7 +43,7 @@ export const makeRulesSummary = (conditionId) => {
     ],
 
     '3': [
-      'Apart from the green and yellow cells, you can step <strong>only on blue cells on odd-numbered rounds</strong> and <strong>only on orange cells on even-numbered rounds</strong>.'
+      'Apart from the green and yellow cells, you can step <strong>only on blue cells on odd rounds</strong> and <strong>only on orange cells on even rounds</strong>.'
     ]
   };
 

@@ -1,22 +1,22 @@
 import { makeConditionPages } from '../settings';
 
 export const conditionSpecificRules = [
-  `<p>There is <strong>another rule</strong> that <strong>specifies which color you can step on (blue or orange), based on the round number</strong>. The rule is one of these two:</p>
+  `<p>There is <strong>another rule</strong> that specifies <strong>which color you can step on (blue or orange)</strong>, based on <strong>whether the round number is odd or even</strong>. The rule is one of these two:</p>
 
   <ul>
     <li>
-      <strong>Option 1:</strong> only <strong>blue</strong> on
-      <strong>odd-numbered rounds</strong> and only
-      <strong>orange</strong> on <strong>even-numbered rounds</strong>.
+      <strong>Option 1: </strong> only <strong>blue</strong> on
+      <strong>odd rounds</strong> and only
+      <strong>orange</strong> on <strong>even rounds</strong>.
     </li>
     <li>
-      <strong>Option 2:</strong> only <strong>orange</strong> on
-      <strong>odd-numbered rounds</strong> and only
-      <strong>blue</strong> on <strong>even-numbered rounds</strong>.
+      <strong>Option 2 (the opposite): </strong> only <strong>orange</strong> on
+      <strong>odd rounds</strong> and only
+      <strong>blue</strong> on <strong>even rounds</strong>.
     </li>
   </ul>
 
-    <p><strong>You don't know whether the true rule is Option 1 or Option 2</strong>. <strong>Only one of them</strong> will <strong>allow you to gain points</strong>, while <strong>if you follow the other one you will get 0 points</strong>. <strong>You will need to discover which one is the true rule</strong> as you play the game!</p>`
+    <p><strong>One of the two options is the correct rule in the whole game</strong>, but <strong>you don't know which one</strong>. <strong>You will need to discover which option is the true rule</strong> as you play the game!</p>`
 ];
 
 // Shared by the feedback and communication studies; edit independently of the

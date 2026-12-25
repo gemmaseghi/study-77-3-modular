@@ -7,8 +7,12 @@ import { beforeGameSummaryPrompt } from '../content/settings';
 export const makePlan = (session, content) => {
   const steps = content.condition.pages.map(page => ({ kind: 'instruction', id: page.id, page }));
   const initial = session.study === 'initial';
-  if (initial && representationConfidenceEnabled) {
-    steps.push({ kind: 'confidence', id: 'confidence_initial', occasion: 'after_instructions' });
+  if (!initial || representationConfidenceEnabled) {
+    steps.push({
+      kind: 'confidence',
+      id: 'confidence_initial',
+      occasion: 'after_instructions'
+    });
   }
   content.examples.forEach((trial, i) => steps.push({
     kind: 'path', id: trial.id, trial, round: i + 1, total: content.examples.length
@@ -38,6 +42,14 @@ export const makePlan = (session, content) => {
       occasion: 'before_game',
       prompt: beforeGameSummaryPrompt
     });
+
+    // Confidence after summarizing the rules.
+    steps.push({
+      kind: 'confidence',
+      id: 'confidence_before_game',
+      occasion: 'after_rules_summary'
+    });
+
     addBreak('break_before_game', breaks.beforeGame);
     content.trials.forEach((trial, i) => {
       steps.push({ kind: 'game', id: trial.id, trial, round: i + 1,

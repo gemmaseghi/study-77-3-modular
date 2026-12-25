@@ -35,10 +35,11 @@ export const comparisonPrompt =
   '<strong>Judge each path independently</strong>.';
 
 export const commonRules = [
-  'In each round of the game, you will see <strong>a grid with white and coloured cells</strong>, and the <strong>round number shown above it</strong>. The goal is to <strong>select a path connecting the green cell to the yellow cell</strong>. You must <strong>start by clicking on the green cell</strong>, then on the <strong>other cells in the order you want to visit them</strong>, and <strong>finish by clicking on the yellow cell</strong>.',
+  'In each round of the game, you will see <strong>a grid with white and coloured cells</strong>, and the <strong>round number shown above it</strong>. The goal is to <strong>select a path connecting the green cell to the yellow cell</strong>, including both of them.',
   'A <strong>black cross</strong> will appear <strong>on every cell you click on</strong>. The path you take <strong>doesn’t need to be the shortest possible path</strong>, so each grid may have <strong>more than one correct path</strong>.',
   'You <strong>can move in every direction</strong>: <strong>horizontally, vertically and diagonally</strong>.',
-  'You <strong>cannot step on white cells</strong>. Between the green cell and the yellow cell, <strong>your path must contain only orange or blue cells</strong>, but you <strong>cannot mix the two colours in the same path</strong>.',
+  'You <strong>cannot step on white cells</strong>.',
+  'Your path must contain <strong>only orange or blue cells</strong>, but you <strong>cannot mix the two colours in the same path</strong>.',
   'You will receive <strong>1 point</strong> for every <strong>correct path</strong> and <strong>0 points</strong> for every <strong>incorrect one</strong>.'
 ];
 export const makeInstructionParagraphs = (additionalRules = []) => [
